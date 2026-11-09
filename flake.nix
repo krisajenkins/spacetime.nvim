@@ -24,6 +24,7 @@
             spacetimedb.packages.${system}.default
             lua-language-server
             luajitPackages.luacheck
+            luajit # make check-lib: lib/ under plain LuaJIT, no Neovim
             stylua
             neovim
             curl
@@ -38,6 +39,7 @@
             echo "  - luacheck (static analysis)"
             echo "  - stylua (code formatting)"
             echo "  - neovim (testing)"
+            echo "  - luajit (make check-lib)"
             echo "  - spacetime (SpacetimeDB CLI)"
             echo "  - curl (HTTP transport)"
             echo "  - vhs (demo recording: make demo)"

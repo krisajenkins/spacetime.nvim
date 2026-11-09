@@ -1,5 +1,5 @@
 # Default target - run checks and tests
-all: typecheck test
+all: typecheck check-lib test
 
 # Run all test files
 test: deps/mini.nvim
@@ -8,6 +8,13 @@ test: deps/mini.nvim
 # Run test from file at `$FILE` environment variable
 test_file: deps/mini.nvim
 	nvim --headless --noplugin -u ./scripts/minimal_init.lua -c "lua MiniTest.run_file('$(FILE)')" -c "qa!"
+
+# Load every lua/spacetime/lib/ module under plain LuaJIT — no Neovim — with
+# strict globals, and run its pure paths. The test suite runs inside Neovim, so
+# it cannot notice lib/ depending on it; this can. See scripts/check-lib.lua.
+check-lib:
+	@echo "Checking lib/ runs under plain LuaJIT..."
+	@luajit scripts/check-lib.lua $(wildcard lua/spacetime/lib/*.lua)
 
 # Format Lua code with stylua
 format:
@@ -56,4 +63,4 @@ deps/mini.nvim:
 	@mkdir -p deps
 	git clone --filter=blob:none https://github.com/echasnovski/mini.nvim $@
 
-.PHONY: all test test_file format check-format typecheck luacheck lua-ls demo helptags
+.PHONY: all test test_file check-lib format check-format typecheck luacheck lua-ls demo helptags

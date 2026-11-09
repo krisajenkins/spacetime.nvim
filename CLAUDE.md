@@ -36,6 +36,7 @@ This provides:
 - neovim (testing)
 - lua-language-server (type checking)
 - luacheck (static analysis)
+- luajit (`make check-lib`: lib/ without Neovim)
 - stylua (code formatting)
 - curl (the plugin's transport)
 - spacetime (the SpacetimeDB CLI — for `spacetime login`, not for browsing)
@@ -60,6 +61,9 @@ make test_file FILE=tests/test_main.lua
 # Static analysis: luacheck + lua-language-server
 make typecheck
 
+# lib/ loads and runs under plain LuaJIT, without Neovim
+make check-lib
+
 # Format code / check formatting (CI runs the check)
 make format
 make check-format
@@ -78,7 +82,7 @@ lua/spacetime/logger.lua       level-filtered vim.notify wrapper; redacts the to
 lua/spacetime/runtime.lua      installs Neovim's services as lib/'s runtime
 lua/spacetime/state.lua        in-flight requests, sequence guard, timers, cache
 lua/spacetime/status.lua       :SpacetimeStatus — the resolved connection
-lua/spacetime/lib/             pure logic; no vim.api (see the split rule below)
+lua/spacetime/lib/             pure logic; no vim.* at all (see the split rule below)
   blake3.lua                   single-chunk BLAKE3 on LuaJIT's bit library
   bsatn.lua                    hex-encoded BSATN -> the SATS shape value.lua renders
   client.lua                   one method per HTTP endpoint; cb(err, value) throughout
@@ -109,6 +113,7 @@ lua/spacetime/ui/              buffers, windows, keymaps
   tree.lua                     the sidebar tree rendered as data
 plugin/spacetime.lua           load-time wiring: highlight groups and commands
 scripts/minimal_init.lua       headless init used by the test runner
+scripts/check-lib.lua          lib/ under plain LuaJIT with strict globals (`make check-lib`)
 scripts/record-demo.tape       the README demo as a VHS tape (`make demo`)
 scripts/record-demo-setup.sh   its environment prep: demo cli.toml, init, terminfo
 scripts/molokai.tape           the terminal palette, Source-d by the tape
@@ -120,11 +125,20 @@ overlays/                      Nix pins for neovim and spacetimedb
 
 ### The library/UI split (load-bearing)
 
-Code under `lua/spacetime/lib/` **must not touch `vim.api`, `vim.fn`, `vim.ui`
-or `vim.notify`.** It takes data and returns data; anything that needs an editor
-belongs in `ui/`, and anything that needs the editor but is not a view
-(`commands.lua`, `config.lua`, `state.lua`, `status.lua`) sits directly under
-`lua/spacetime/`.
+Code under `lua/spacetime/lib/` **must not name `vim` at all** — not `vim.api`,
+and not `vim.json`, `vim.NIL`, `vim.split` or `vim.system` either. It takes data
+and returns data; anything that needs an editor belongs in `ui/`, and anything
+that needs the editor but is not a view (`commands.lua`, `config.lua`,
+`runtime.lua`, `state.lua`, `status.lua`) sits directly under `lua/spacetime/`.
+
+The few host services plain LuaJIT lacks — spawning a process, scheduling onto
+the main loop, a JSON codec, the JSON `null` sentinel — come from
+`spacetime.lib.runtime`, which `spacetime.runtime` fills with Neovim's. Test for
+a JSON null with `require("spacetime.lib.json").is_null(v)`, never `vim.NIL`.
+
+The rule is enforced, not just stated: `.luacheckrc` withdraws the `vim` global
+for `lib/`, and `make check-lib` (part of `make`) loads every `lib/` module under
+plain `luajit` with strict globals and runs its pure paths.
 
 Two things depend on that rule. It is what lets almost the whole suite run
 without a child Neovim, and it is the seam that keeps the sidecar escape hatch

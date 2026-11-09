@@ -44,3 +44,12 @@ files["tests/"] = {
 files["scripts/"] = {
     globals = {"vim"}
 }
+
+-- lib/ names no `vim.*` at all: it is the half of the plugin meant to run
+-- outside Neovim, and reaches the host only through `spacetime.lib.runtime`.
+-- Withdrawing the global here turns any `vim.` that creeps in into a lint error
+-- rather than something a reviewer has to spot. `make check-lib` backs this up
+-- by loading every lib/ module under plain LuaJIT.
+files["lua/spacetime/lib/"] = {
+    not_globals = {"vim"},
+}
