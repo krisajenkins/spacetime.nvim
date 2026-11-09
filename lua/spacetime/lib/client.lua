@@ -31,8 +31,8 @@
 -- Scope: this module lives under `lib/`, so it makes no `vim.api`/`vim.fn`/
 -- `vim.ui`/`vim.notify` call and holds no buffer. It takes an already-resolved
 -- `SpacetimeConnection` rather than calling `config.current()`, which does touch
--- `vim.api`. `vim.json.encode` (for a reducer's argument array) is the whole of
--- its `vim.*` surface.
+-- `vim.api`. It names no `vim.*` at all: a reducer's argument array is encoded
+-- through `spacetime.lib.json`, which defers to the installed runtime.
 --
 -- Callback context: every callback here runs on the main loop, because
 -- `lib/http.lua` schedule-wraps them. The single exception is the `on_entry`
@@ -311,7 +311,7 @@ function Client:call(db, reducer, args, cb)
 	elseif args == nil or next(args) == nil then
 		body = "[]"
 	else
-		body = vim.json.encode(args)
+		body = require("spacetime.lib.json").encode(args)
 	end
 
 	local path = "/v1/database/" .. encode_segment(db) .. "/call/" .. encode_segment(reducer)

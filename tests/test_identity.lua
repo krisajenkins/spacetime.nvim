@@ -1,7 +1,7 @@
 -- Tests for the JWT-claims-to-identity derivation.
 --
--- No child Neovim: the module is pure, and `vim.base64` / `vim.split` are
--- available in the test process itself.
+-- No child Neovim: the module is pure. It no longer calls `vim.base64`, but the
+-- tests still do — Neovim's decoder is the oracle the hand-rolled one must match.
 --
 -- Two golden vectors gate the derivation. Getting it wrong is expensive to
 -- notice later: a wrong identity means `/v1/identity/{hex}/databases` returns an
@@ -141,6 +141,32 @@ T["resolve() without a token or an override explains itself"] = function()
 	result, err = identity.resolve("", "")
 	expect.equality(result, nil)
 	expect.equality(err, "no token configured")
+end
+
+T["base64url_decode() accepts and rejects exactly what vim.base64.decode does"] = function()
+	-- Hand-picked edge cases: padding in the wrong place, non-canonical trailing
+	-- bits (`QR==` decodes to `A` with stray bits set), bytes outside the
+	-- alphabet, and the empty string.
+	local cases = { "", "QQ==", "QR==", "QUI=", "QUJ=", "QUJD", "Q===", "QQ=A", "QQ==QQ==", "Q Q=", "QU*D", "AAAA" }
+	-- Plus every encoding of a byte string of each remainder, so the bit
+	-- arithmetic is checked over the whole byte range.
+	for b = 0, 255 do
+		cases[#cases + 1] = vim.base64.encode(string.char(b))
+		cases[#cases + 1] = vim.base64.encode(string.char(b, 255 - b))
+		cases[#cases + 1] = vim.base64.encode(string.char(b, 255 - b, (b * 7) % 256))
+	end
+
+	for _, case in ipairs(cases) do
+		local ok, expected = pcall(vim.base64.decode, case)
+		-- Translate to the url alphabet so the case reaches the decoder unchanged.
+		local url = (case:gsub("%+", "-"):gsub("/", "_"))
+		expect.equality({ case, identity.base64url_decode(url) }, { case, ok and expected or nil })
+	end
+end
+
+T["from_token() reads the payload when there is no signature segment"] = function()
+	local token = jwt(('{"iss":"%s","sub":"%s"}'):format(TUI_ISS, TUI_SUB)):gsub("%.sig$", "")
+	expect.equality(identity.from_token(token), TUI_IDENTITY)
 end
 
 return T

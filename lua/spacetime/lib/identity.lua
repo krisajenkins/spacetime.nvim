@@ -17,8 +17,8 @@
 -- is used verbatim — no derivation, and deliberately no blake3 call at all, so a
 -- bug in the hash cannot break a token that never needed it.
 --
--- This module lives under `lib/` and is pure: `vim.base64` and `vim.split` are
--- the only `vim.*` calls it makes, plus `spacetime.lib.json` for the payload.
+-- This module lives under `lib/` and is pure: it names no `vim.*` at all, and
+-- `spacetime.lib.json` for the payload is the whole of its outside world.
 -- `blake3` and `json` are required lazily, inside the functions, so tests can
 -- swap them out through `package.loaded` before first use.
 
@@ -42,6 +42,74 @@ local function to_hex(bytes)
 	local out = {}
 	for i = 1, #bytes do
 		out[i] = string.format("%02x", bytes:byte(i))
+	end
+	return table.concat(out)
+end
+
+-- Each base64 character's 6-bit value, keyed by byte.
+---@type table<integer, integer>
+local SEXTETS = {}
+do
+	local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+	for i = 1, #alphabet do
+		SEXTETS[alphabet:byte(i)] = i - 1
+	end
+end
+
+local PAD = ("="):byte()
+
+---Strict standard base64 decode, with the rules `vim.base64.decode` applies: a
+---length that is a multiple of four, `=` only as the last one or two characters,
+---and zero bits in whatever the padding leaves unused — so every input has
+---exactly one encoding, and anything else is rejected rather than guessed at.
+---
+---Hand-rolled because `lib/` names no `vim.*`; plain arithmetic rather than
+---`bit`, since every intermediate fits comfortably in a double.
+---@param s string
+---@return string|nil bytes `nil` when `s` is not valid base64.
+local function base64_decode(s)
+	local len = #s
+	if len % 4 ~= 0 then
+		return nil
+	end
+	local pad = 0
+	if len > 0 and s:byte(len) == PAD then
+		pad = s:byte(len - 1) == PAD and 2 or 1
+	end
+
+	local out = {}
+	for i = 1, len, 4 do
+		local last = i + 3 == len
+		local n = 0
+		for j = 0, 3 do
+			local value
+			if last and j >= 4 - pad then
+				value = 0
+			else
+				value = SEXTETS[s:byte(i + j)]
+				if value == nil then
+					return nil
+				end
+			end
+			n = n * 64 + value
+		end
+
+		local b1 = math.floor(n / 65536)
+		local b2 = math.floor(n / 256) % 256
+		local b3 = n % 256
+		if last and pad == 2 then
+			if b2 ~= 0 or b3 ~= 0 then
+				return nil
+			end
+			out[#out + 1] = string.char(b1)
+		elseif last and pad == 1 then
+			if b3 ~= 0 then
+				return nil
+			end
+			out[#out + 1] = string.char(b1, b2)
+		else
+			out[#out + 1] = string.char(b1, b2, b3)
+		end
 	end
 	return table.concat(out)
 end
@@ -70,11 +138,7 @@ function M.base64url_decode(segment)
 		s = s .. "="
 	end
 
-	local ok, raw = pcall(vim.base64.decode, s)
-	if not ok then
-		return nil
-	end
-	return raw
+	return base64_decode(s)
 end
 
 ---Build the full identity from the 26-byte hash prefix, checksum included.
@@ -117,12 +181,15 @@ function M.from_token(token)
 		error("spacetime.lib.identity: token must be a string", 2)
 	end
 
-	local parts = vim.split(token, ".", { plain = true })
-	if #parts < 2 or parts[2] == "" then
+	-- The payload is the second `.`-separated segment; the signature after it is
+	-- never read, so there is no need to split the whole token.
+	local first = token:find(".", 1, true)
+	local payload = first and token:sub(first + 1):match("^[^.]*")
+	if not payload or payload == "" then
 		return nil, "not a JWT: no payload segment"
 	end
 
-	local raw = M.base64url_decode(parts[2])
+	local raw = M.base64url_decode(payload)
 	if not raw then
 		return nil, "JWT payload is not valid base64url"
 	end

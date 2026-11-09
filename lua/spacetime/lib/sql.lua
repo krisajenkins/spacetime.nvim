@@ -18,9 +18,9 @@
 -- Failures come back as `nil, message` rather than raising: a bad response is
 -- rendered in the results buffer, and a stack trace is not a result.
 --
--- This module lives under `lib/` and is pure logic. It touches no `vim.api`,
--- `vim.fn`, `vim.ui` or `vim.notify`; `vim.NIL` (a sentinel value, not a call)
--- and `spacetime.lib.json` are the whole of its outside world.
+-- This module lives under `lib/` and is pure logic. It names no `vim.*` at all:
+-- `spacetime.lib.json`, which decodes the body and owns the test for a JSON
+-- `null`, is the whole of its outside world.
 
 local M = {}
 
@@ -38,7 +38,7 @@ local M = {}
 ---@param value any
 ---@return boolean
 local function present(value)
-	return type(value) == "table" and value ~= vim.NIL
+	return type(value) == "table" and not require("spacetime.lib.json").is_null(value)
 end
 
 ---The columns described by one statement result's `schema`.
@@ -80,7 +80,7 @@ local function columns_of(schema)
 		columns[i] = {
 			name = name,
 			-- Kept verbatim, unexamined: `lib/value.lua` owns AlgebraicType.
-			algebraic_type = atype ~= vim.NIL and atype or nil,
+			algebraic_type = not require("spacetime.lib.json").is_null(atype) and atype or nil,
 		}
 	end
 

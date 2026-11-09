@@ -11,7 +11,12 @@ if vim.g.loaded_spacetime then
 end
 vim.g.loaded_spacetime = 1
 
--- The one eager require: highlight groups must exist before any renderer (or a
+-- `lib/` never names `vim`; it reaches Neovim's process, scheduling and JSON
+-- services through an injected runtime, which has to be in place before any
+-- request is made. Installing it is a table assignment.
+require("spacetime.runtime").install()
+
+-- An eager require for rendering: highlight groups must exist before any renderer (or a
 -- user's colourscheme override) can reference them. The module is a table of
 -- names plus two nvim_set_hl loops — cheap and dependency-free, so it does not
 -- break the "module stays lazy" rule above.

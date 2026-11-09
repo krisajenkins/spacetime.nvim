@@ -75,6 +75,7 @@ lua/spacetime/commands.lua     every :Spacetime* command: specs + one register l
 lua/spacetime/config.lua       which server, database and token a buffer means
 lua/spacetime/health.lua       :checkhealth spacetime
 lua/spacetime/logger.lua       level-filtered vim.notify wrapper; redacts the token
+lua/spacetime/runtime.lua      installs Neovim's services as lib/'s runtime
 lua/spacetime/state.lua        in-flight requests, sequence guard, timers, cache
 lua/spacetime/status.lua       :SpacetimeStatus — the resolved connection
 lua/spacetime/lib/             pure logic; no vim.api (see the split rule below)
@@ -87,6 +88,7 @@ lua/spacetime/lib/             pure logic; no vim.api (see the split rule below)
   identity.lua                 account identity derived from the token's OIDC claims
   json.lua                     big-integer-preserving JSON decode
   logs.lua                     one NDJSON log line -> one entry; level ordering
+  runtime.lua                  the injected host services: spawn, schedule, JSON, null
   schema.lua                   schema v10 and v9 normalised into one model
   sort.lua                     display order over the rows, without refetching
   sql.lua                      the SQL response envelope and the SELECT builder

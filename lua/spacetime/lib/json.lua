@@ -22,8 +22,9 @@
 -- `"1234567890123456"`. Consumers of integer columns must therefore accept
 -- either a number or a decimal string.
 --
--- This module lives under `lib/` and is pure logic: `vim.json.decode` is the
--- only `vim.*` call it may make.
+-- This module lives under `lib/`, so it names no `vim.*` at all: the decoder,
+-- the encoder and the `null` sentinel come from `spacetime.lib.runtime`, which
+-- the plugin fills with `vim.json` and `vim.NIL`.
 local M = {}
 
 -- The shortest digit run that can exceed 2^53. Matched with a single C-level
@@ -156,15 +157,33 @@ function M.quote_big_integers(text)
 end
 
 ---Decode JSON, preserving integers too large for a Lua number as exact decimal
----strings. Otherwise identical to `vim.json.decode` with its default options:
----JSON `null` decodes to `vim.NIL`, so positional row arrays keep their length.
+---strings. Otherwise identical to the runtime's decoder (`vim.json.decode` in
+---Neovim): JSON `null` decodes to the runtime's `null` sentinel (`vim.NIL`), so
+---positional row arrays keep their length; test for it with `M.is_null`.
 ---
----Malformed input raises, exactly as `vim.json.decode` does; callers that want
+---Malformed input raises, exactly as the runtime's decoder does; callers that want
 ---to recover should `pcall`.
 ---@param text string
 ---@return any
 function M.decode(text)
-	return vim.json.decode(M.quote_big_integers(text))
+	return require("spacetime.lib.runtime").get().json_decode(M.quote_big_integers(text))
+end
+
+---Encode a Lua value as JSON, with the runtime's encoder.
+---@param value any
+---@return string
+function M.encode(value)
+	return require("spacetime.lib.runtime").get().json_encode(value)
+end
+
+---Whether `value` is absent or a JSON `null` as `M.decode` produced it.
+---
+---The one place `lib/` compares against the null sentinel, so no module above
+---this one needs to know what the sentinel is.
+---@param value any
+---@return boolean
+function M.is_null(value)
+	return value == nil or value == require("spacetime.lib.runtime").get().null
 end
 
 ---A decoded value as an integer, accepting either spelling `M.decode` may have

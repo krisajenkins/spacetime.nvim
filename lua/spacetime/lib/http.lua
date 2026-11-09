@@ -2,8 +2,9 @@
 -- the head of a `curl -i` response back into data.
 --
 -- `build`, `parse_head` and `new_line_splitter` are pure — no process is
--- spawned, nothing is scheduled, and no `vim.api`/`vim.fn`/`vim.notify` call is
--- made. `request` and `stream` sit on top of them and own all of the I/O.
+-- spawned and nothing is scheduled. `request` and `stream` sit on top of them
+-- and own all of the I/O, through the host's `spacetime.lib.runtime` (`spawn`
+-- and `schedule_wrap`) rather than naming `vim` themselves.
 --
 -- Why the invocation looks the way it does:
 --
@@ -261,18 +262,23 @@ function M.parse_head(text)
 	end
 end
 
----@class SpacetimeSystemCompleted The shape `vim.system` reports on exit.
----@field code integer Process exit status, or the signal number when killed.
----@field signal? integer
----@field stdout? string
----@field stderr? string
+---@alias SpacetimeSystemCompleted spacetime.RuntimeCompleted
 
----Injection point for `vim.system`. Tests replace this so exit-code mapping and
----cancellation can be exercised with no process spawned. Spelled out here
----rather than reused from Neovim's own annotations, which lua_ls only sees when
----the runtime files are on the workspace library path.
+---Injection point for the runtime's `spawn` (`vim.system` in Neovim). Tests
+---replace this so exit-code mapping and cancellation can be exercised with no
+---process spawned. The default looks the runtime up per call rather than
+---capturing it at load, so this module can be required before one is installed.
 ---@type fun(cmd: string[], opts: table, on_exit: fun(out: SpacetimeSystemCompleted)): table
-M._system = vim.system
+M._system = function(cmd, opts, on_exit)
+	return require("spacetime.lib.runtime").get().spawn(cmd, opts, on_exit)
+end
+
+---The runtime's `schedule_wrap`: `fn`, deferred onto the host's main loop.
+---@param fn function
+---@return function
+local function schedule_wrap(fn)
+	return require("spacetime.lib.runtime").get().schedule_wrap(fn)
+end
 
 -- The curl exit codes worth translating into something a user can act on.
 -- Everything else is reported by number, with curl's own stderr quoted, because
@@ -348,7 +354,7 @@ function M.request(req, on_done)
 	-- The cancel check lives *inside* the scheduled function on purpose: testing
 	-- it at `on_exit` time would leave a race where a `kill()` landing between
 	-- the exit and the scheduled turn still delivered a callback.
-	local deliver = vim.schedule_wrap(function(err, response)
+	local deliver = schedule_wrap(function(err, response)
 		if cancelled then
 			return
 		end
@@ -511,7 +517,13 @@ function M.stream(req, on_line, on_done)
 		error("spacetime.lib.http: stream needs an on_done callback", 2)
 	end
 
-	local cmd = M.build(vim.tbl_extend("force", req, { stream = true }) --[[@as SpacetimeHttpRequest]])
+	-- A shallow copy with `stream` forced on, so the caller's table is untouched.
+	local spec = {}
+	for key, value in pairs(req) do
+		spec[key] = value
+	end
+	spec.stream = true
+	local cmd = M.build(spec --[[@as SpacetimeHttpRequest]])
 
 	local cancelled = false
 	local finished = false
@@ -522,7 +534,7 @@ function M.stream(req, on_line, on_done)
 	local feed ---@type fun(chunk: string|nil)|nil
 	local body = {} ---@type string[] Non-2xx only: what would have been lines.
 
-	local deliver = vim.schedule_wrap(function(err, response)
+	local deliver = schedule_wrap(function(err, response)
 		if finished then
 			return
 		end

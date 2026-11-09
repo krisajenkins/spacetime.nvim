@@ -43,10 +43,18 @@
 -- float wants the untruncated text. `max_depth`/`max_elements` exist only to
 -- bound pathological structures, not to do layout.
 --
--- This module lives under `lib/` and is pure logic: `vim.NIL` (a sentinel value,
--- not a call) and `spacetime.lib.schema` are the whole of its outside world.
+-- This module lives under `lib/` and is pure logic: `spacetime.lib.json` (for
+-- the null test and integer coercion) and `spacetime.lib.schema` are the whole
+-- of its outside world.
 
 local M = {}
+
+---Absent, or a JSON `null` — the runtime's sentinel, `vim.NIL` in Neovim.
+---@param value any
+---@return boolean
+local function is_null(value)
+	return require("spacetime.lib.json").is_null(value)
+end
 
 ---@class SpacetimeValueOpts
 ---@field max_depth? integer Nesting, and `Ref` hops, before `…`. Default 12.
@@ -104,7 +112,7 @@ local SPECIAL_LABELS = {
 ---The single key of a tagged `AlgebraicType`, with its payload:
 ---`{U64 = {}}` -> `"U64", {}`; `{Ref = 2}` -> `"Ref", 2`.
 ---
----A JSON `null` decodes to `vim.NIL`, which is userdata rather than a table, so
+---A JSON `null` decodes to the runtime's sentinel (`vim.NIL`, userdata) rather than a table, so
 ---the `type` guard rejects it without this module ever naming the sentinel.
 ---@param atype any
 ---@return string|nil tag
@@ -414,7 +422,7 @@ end
 ---@return string
 ---@return string|nil
 local function untyped(value, ctx, depth)
-	if value == nil or value == vim.NIL then
+	if is_null(value) then
 		return "NULL", NULL_HL
 	end
 
@@ -620,7 +628,7 @@ render = function(value, atype, ctx, depth, refs)
 	if depth > ctx.max_depth or refs > ctx.max_depth then
 		return ELLIPSIS, nil
 	end
-	if value == nil or value == vim.NIL then
+	if is_null(value) then
 		return "NULL", NULL_HL
 	end
 
@@ -770,7 +778,7 @@ local sort_atoms
 ---@param atoms SpacetimeSortAtom[]
 ---@param depth integer
 local function untyped_atoms(value, ctx, atoms, depth)
-	if value == nil or value == vim.NIL then
+	if is_null(value) then
 		push_null(atoms)
 		return
 	end
@@ -809,7 +817,7 @@ sort_atoms = function(value, atype, ctx, atoms, depth, refs)
 	if depth > ctx.max_depth or refs > ctx.max_depth then
 		return
 	end
-	if value == nil or value == vim.NIL then
+	if is_null(value) then
 		push_null(atoms)
 		return
 	end
@@ -1062,7 +1070,7 @@ end
 ---
 ---Never raises: a value that contradicts its type falls back to the untyped
 ---render, because one odd cell must not take the whole grid down.
----@param value any Decoded by `spacetime.lib.json`; `vim.NIL` is a JSON `null`.
+---@param value any Decoded by `spacetime.lib.json`; a JSON `null` is the runtime's null sentinel.
 ---@param atype any Raw AlgebraicType, or `nil` for an untyped render.
 ---@param types? SpacetimeSchema|table[] The schema model, or a bare typespace array.
 ---@param opts? SpacetimeValueOpts `nested` quotes a top-level string.
@@ -1093,7 +1101,7 @@ end
 ---micros; an Option's `none` keys as NULL. Never raises: a value that defeats
 ---the walk keys as NULL and sorts last, because one odd cell must not take the
 ---sort down.
----@param value any Decoded by `spacetime.lib.json`; `vim.NIL` is a JSON `null`.
+---@param value any Decoded by `spacetime.lib.json`; a JSON `null` is the runtime's null sentinel.
 ---@param atype any Raw AlgebraicType, or `nil` for an untyped key.
 ---@param types? SpacetimeSchema|table[] The schema model, or a bare typespace array.
 ---@param opts? SpacetimeValueOpts

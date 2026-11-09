@@ -72,6 +72,15 @@ make test_file FILE=tests/test_main.lua    # one file
 nix develop --command make test            # outside a direnv shell
 ```
 
+### The runtime
+
+`lib/` never names `vim`: process spawning, scheduling, JSON and the `null`
+sentinel come from `spacetime.lib.runtime`. `scripts/minimal_init.lua` installs
+the Neovim one (`require("spacetime.runtime").install()`) for the whole suite,
+so tests may keep using `vim.NIL` and `vim.json` freely. A test that installs a
+fake runtime must reinstall the real one afterwards — `tests/test_runtime.lua`
+does it in a `post_case` hook.
+
 ## Fixtures
 
 The suite is offline: nothing here makes a network request or reads a token.
@@ -122,12 +131,14 @@ package.loaded["spacetime.lib.http"] = {
 }
 ```
 
-Every callback above `lib/http.lua` is `vim.schedule_wrap`ped there, so higher
+Every callback above `lib/http.lua` is schedule-wrapped there (through the
+runtime's `schedule_wrap`, which is `vim.schedule_wrap`), so higher
 layers may assume main-loop context. The sole exception is the streaming
 `on_line`, which stays in the fast-event context and may only touch plain
 tables — a test asserting on `on_line` must not call `vim.api` from it.
 
-`http._system` is the injection point for a fake `vim.system`, so exit-code
+`http._system` is the injection point for a fake `vim.system` (by default it
+calls the runtime's `spawn`), so exit-code
 mapping can be exercised with no process spawned:
 
 ```lua
