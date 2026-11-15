@@ -406,7 +406,7 @@ T["taking the buffer from the row grid leaves none of its keymaps behind"] = fun
 	serve_schema(read("schema_v10.json"))
 
 	child.lua([[ vim.cmd('SpacetimeRows spacegym.security') ]])
-	expect.equality(content_keys(), { "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
+	expect.equality(content_keys(), { "<CR>", "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
 
 	child.lua([[ vim.cmd('SpacetimeSchema spacegym.security') ]])
 
@@ -418,7 +418,7 @@ T["taking the buffer from the row grid leaves none of its keymaps behind"] = fun
 
 	-- And going back to the grid binds them again.
 	child.lua([[ vim.cmd('SpacetimeRows spacegym.security') ]])
-	expect.equality(content_keys(), { "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
+	expect.equality(content_keys(), { "<CR>", "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
 end
 
 --------------------------------------------------------------------------------

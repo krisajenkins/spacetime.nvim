@@ -636,16 +636,10 @@ T["Y yanks the row as JSON, built from the values rather than the display text"]
 	})
 end
 
-T["K floats the whole row, every column untruncated"] = function()
-	serve_sql('"alpha"', 200, read("sql_rows.json"))
-	expand_to(2)
-	child.type_keys("<CR>")
-	focus_content()
-	on_long_description()
-
-	child.type_keys("K")
-
-	local shown = child.lua_get([[
+---The lines of the open float, or `{}` when there is none.
+---@return string[]
+local function float_lines()
+	return child.lua_get([[
 		(function()
 			for _, winid in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
 				if vim.api.nvim_win_get_config(winid).relative ~= '' then
@@ -655,25 +649,157 @@ T["K floats the whole row, every column untruncated"] = function()
 			return {}
 		end)()
 	]])
+end
 
-	-- One line per column of the row, name then value.
+---How many floats are open.
+---@return integer
+local function float_count()
+	return child.lua_get([[
+		#vim.tbl_filter(function(winid)
+			return vim.api.nvim_win_get_config(winid).relative ~= ''
+		end, vim.api.nvim_tabpage_list_wins(0))
+	]])
+end
+
+T["<CR> floats the whole row, every column untruncated, and <CR> again closes it"] = function()
+	serve_sql('"alpha"', 200, read("sql_rows.json"))
+	expand_to(2)
+	child.type_keys("<CR>")
+	focus_content()
+	on_long_description()
+
+	child.type_keys("<CR>")
+
+	local shown = float_lines()
+	-- One line per column of the row, `name: value`, the names right-aligned so
+	-- the colons line up.
 	expect.equality(#shown, 4)
-	expect.equality(shown[1]:find("security_id", 1, true), 1)
-	expect.equality(shown[1]:find("PASS", 1, true) ~= nil, true)
-	expect.equality(shown[2]:find("Gym class pass — 1 unit redeems 1 class booking", 1, true) ~= nil, true)
-	expect.equality(shown[2]:find("…", 1, true), nil)
-
-	-- A float is a window too: close it rather than quitting, which would take the
-	-- child with it.
-	child.type_keys("q")
+	expect.equality(shown[1]:match("^%s*security_id: PASS$") ~= nil, true)
 	expect.equality(
-		child.lua_get([[
-			#vim.tbl_filter(function(winid)
-				return vim.api.nvim_win_get_config(winid).relative ~= ''
-			end, vim.api.nvim_tabpage_list_wins(0))
-		]]),
-		0
+		shown[2]:find("description: Gym class pass — 1 unit redeems 1 class booking", 1, true) ~= nil,
+		true
 	)
+	expect.equality(shown[2]:find("…", 1, true), nil)
+	local colons = {}
+	for i, line in ipairs(shown) do
+		colons[i] = line:find(":", 1, true)
+	end
+	expect.equality(colons, { colons[1], colons[1], colons[1], colons[1] })
+
+	child.type_keys("<CR>")
+	expect.equality(float_count(), 0)
+end
+
+T["a long value wraps under its own value column, whatever the user's showbreak"] = function()
+	serve_sql('"alpha"', 200, read("sql_rows.json"))
+	expand_to(2)
+	child.type_keys("<CR>")
+	focus_content()
+	on_long_description()
+	-- Narrow enough that the description line cannot fit the float, and a
+	-- showbreak that would otherwise sit at the start of every continuation.
+	child.o.columns = 44
+	child.o.showbreak = ">>"
+
+	child.type_keys("<CR>")
+
+	-- The float's screen rows, read as the user sees them.
+	local rows = child.lua_get([[
+		(function()
+			vim.cmd('redraw')
+			local pos = vim.api.nvim_win_get_position(0)
+			local width = vim.api.nvim_win_get_width(0)
+			local out = {}
+			for r = 1, vim.api.nvim_win_get_height(0) do
+				local chars = {}
+				for c = 1, width do
+					-- `+ 1` past the border: the position is the frame's, not the text's.
+					chars[c] = vim.fn.screenstring(pos[1] + r + 1, pos[2] + c + 1)
+				end
+				out[r] = table.concat(chars)
+			end
+			return out
+		end)()
+	]])
+
+	-- Row 1 is security_id; row 2 starts the description, rows after it continue it.
+	local value_col = rows[2]:find("Gym", 1, true)
+	expect.equality(rows[2]:find("description: Gym", 1, true) ~= nil, true)
+	expect.equality(rows[3]:find("%S"), value_col)
+	expect.equality(rows[3]:find(">>", 1, true), nil)
+	-- And the float grew to fit the wrapped rows: the last column is on screen.
+	expect.equality(rows[#rows]:find("scale: 0", 1, true) ~= nil, true)
+end
+
+T["K is the same toggle, and q or <Esc> close the float rather than the layout"] = function()
+	serve_sql('"alpha"', 200, read("sql_rows.json"))
+	expand_to(2)
+	child.type_keys("<CR>")
+	focus_content()
+	child.lua([[ vim.api.nvim_win_set_cursor(0, { 3, 0 }) ]])
+
+	for _, close in ipairs({ "q", "<Esc>", "K" }) do
+		child.type_keys("K")
+		expect.equality(float_count(), 1)
+		-- A float is a window too: close it rather than quitting, which would take
+		-- the child with it.
+		child.type_keys(close)
+		expect.equality(float_count(), 0)
+		expect.equality(
+			child.lua_get([[vim.api.nvim_buf_get_name(0)]]):find("spacetime://content", 1, true) ~= nil,
+			true
+		)
+	end
+end
+
+T["j and k in the float step through the rows in display order, and the grid cursor follows"] = function()
+	serve_sql('"alpha"', 200, NUMERIC)
+	expand_to(2)
+	child.type_keys("<CR>")
+	focus_content()
+	-- Sorted, so display order differs from data order: 1, 9, 10.
+	child.lua([[ vim.api.nvim_win_set_cursor(0, { 3, 0 }) ]])
+	child.type_keys("s")
+	expect.equality(labels(), { "one", "nine", "ten" })
+	child.lua([[ vim.api.nvim_win_set_cursor(0, { 3, 0 }) ]])
+
+	child.type_keys("<CR>")
+	expect.equality(float_lines(), { "    n: 1", "label: one" })
+
+	child.type_keys("j")
+	expect.equality(float_lines(), { "    n: 9", "label: nine" })
+	child.type_keys("j")
+	expect.equality(float_lines(), { "    n: 10", "label: ten" })
+	-- The last row stops rather than wrapping.
+	child.type_keys("j")
+	expect.equality(float_lines(), { "    n: 10", "label: ten" })
+	child.type_keys("k")
+	expect.equality(float_lines(), { "    n: 9", "label: nine" })
+
+	-- The float's title says where it is.
+	local title = child.lua_get([[vim.api.nvim_win_get_config(0).title]])
+	expect.equality(vim.inspect(title):find("row 2 of 3", 1, true) ~= nil, true)
+
+	-- Closing it leaves the grid cursor on the row last shown.
+	child.type_keys("<CR>")
+	expect.equality(float_count(), 0)
+	expect.equality(cursor()[1], 4)
+end
+
+T["j in a float whose grid has been refreshed closes it rather than reading stale rows"] = function()
+	serve_sql('"alpha"', 200, NUMERIC)
+	expand_to(2)
+	child.type_keys("<CR>")
+	focus_content()
+	child.lua([[ vim.api.nvim_win_set_cursor(0, { 3, 0 }) ]])
+	child.type_keys("<CR>")
+	expect.equality(float_count(), 1)
+
+	-- From outside the float, as a refresh in another window would: same view,
+	-- new rows.
+	child.lua([[ require('spacetime.ui.rows').refresh() ]])
+	child.type_keys("j")
+	expect.equality(float_count(), 0)
 end
 
 --------------------------------------------------------------------------------

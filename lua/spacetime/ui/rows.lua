@@ -58,8 +58,9 @@
 --    cell to 40 columns for the layout's sake, but that is a rendering, not the
 --    data. `y` yanks what `lib/value.format` produced *before* the cut — the
 --    exact digits of a 39-digit integer, the whole of a long string — `Y` yanks
---    the row as JSON built from the raw decoded values, and `K` floats every
---    column of the row untruncated. Truncation is therefore never lossy from the
+--    the row as JSON built from the raw decoded values, and `<CR>` (or `K`)
+--    floats every column of the row untruncated, with `j`/`k` in the float
+--    stepping from row to row. Truncation is therefore never lossy from the
 --    user's point of view, which is what makes a 40-column budget acceptable.
 -- 8. **The badge is line one, so every line index shifts with it.** It reports
 --    the row count, the offset and the query's `total_duration_micros`. The
@@ -540,38 +541,60 @@ end
 -- The row-detail float
 --------------------------------------------------------------------------------
 
--- At most one is open at a time; opening a second closes the first. Tracked
--- rather than looked up, because the float has no buffer name to find it by.
-local detail_win = nil ---@type integer|nil
+---The open row-detail float, and which row of which view it is showing.
+---
+---At most one is open at a time. Tracked rather than looked up, because the
+---float has no buffer name to find it by; and it remembers the *view* it was
+---opened on, so a `j` pressed after the grid has been refreshed, paged or
+---replaced closes the float rather than reading a row out of a result it was
+---never built from.
+---@class SpacetimeRowsDetail
+---@field win integer The float.
+---@field buf integer Its scratch buffer.
+---@field grid integer The window showing the grid, whose cursor follows the float.
+---@field view SpacetimeRowsView The view the row belongs to.
+---@field result SpacetimeSqlResult The result it was opened on: a refresh keeps the view but not this.
+---@field position integer Display position in `view.order`: the line, not the data index.
+---@field column integer The grid column the cursor was in, kept as the row changes.
+
+---@type SpacetimeRowsDetail|nil
+local detail = nil
 
 ---Close the row-detail float, if one is open.
 ---
 ---`pcall`: a window the user has already closed by other means is not an error,
 ---and a stale handle must not raise out of a keymap.
 local function close_detail()
-	if detail_win ~= nil and vim.api.nvim_win_is_valid(detail_win) then
-		pcall(vim.api.nvim_win_close, detail_win, true)
+	if detail ~= nil and vim.api.nvim_win_is_valid(detail.win) then
+		pcall(vim.api.nvim_win_close, detail.win, true)
 	end
-	detail_win = nil
+	detail = nil
 end
 
----Show every column of the row under the cursor, untruncated, in a float.
----
----What `K` in the content window does, and the reason a 40-column grid is not
----lossy: this is where the whole value lives. Values are still folded onto one
----line each — a newline in a String would otherwise break the column-per-line
----correspondence — but nothing is cut, and 'wrap' is on so a long one is all
----there.
----
----Focus moves into the float; `q` or `<Esc>` closes it.
-function M.detail()
-	local at = cell_under_cursor()
-	if at == nil then
-		require("spacetime.logger").warn("there is no row under the cursor")
-		return
+---The row at a display position of `current`, as if the cursor were on it.
+---@param current SpacetimeRowsView
+---@param position integer Display position: index into `current.order`.
+---@param column integer
+---@return SpacetimeRowsCursor|nil
+local function row_at(current, position, column)
+	local result = current.result
+	local index = current.order[position]
+	local row = (index ~= nil and type(result) == "table") and result.rows[index] or nil
+	if type(row) ~= "table" then
+		return nil
 	end
+	return { view = current, result = result, row = row, index = index, column = column }
+end
 
-	local buffer = require("spacetime.ui.buffer")
+---Every column of one row as `name  value` lines, and the spans to mark them.
+---
+---Values are folded onto one line each — a newline in a String would otherwise
+---break the column-per-line correspondence — but nothing is cut.
+---@param at SpacetimeRowsCursor
+---@return string[] lines
+---@return SpacetimeGridSpan[] spans
+---@return integer width The widest line, in display columns.
+local function detail_lines(at)
 	local grid = require("spacetime.ui.grid")
 
 	local names, name_width = {}, 0
@@ -584,50 +607,202 @@ function M.detail()
 	for c = 1, #at.result.columns do
 		local text, hl = cell_text(at, c)
 		text = grid.sanitise(text)
-		local gap = string.rep(" ", name_width - grid.display_width(names[c]) + 2)
-		lines[c] = names[c] .. gap .. text
+		-- Right-aligned names, so every `:` lines up and the values start in one
+		-- column: the shape of a record, not of a two-column table.
+		local pad = string.rep(" ", name_width - grid.display_width(names[c]))
+		local prefix = pad .. names[c] .. ": "
+		lines[c] = prefix .. text
 		width = math.max(width, grid.display_width(lines[c]))
 
-		local start_col = #names[c] + #gap
-		spans[#spans + 1] = { line = c - 1, start_col = 0, end_col = #names[c], hl_group = "SpacetimeHeader" }
+		spans[#spans + 1] = { line = c - 1, start_col = #pad, end_col = #pad + #names[c], hl_group = "SpacetimeHeader" }
 		if hl then
-			spans[#spans + 1] = { line = c - 1, start_col = start_col, end_col = #lines[c], hl_group = hl }
+			spans[#spans + 1] = { line = c - 1, start_col = #prefix, end_col = #lines[c], hl_group = hl }
 		end
 	end
+	return lines, spans, width
+end
 
+---Paint row `position` of `detail.view` into the float, and fit the float to it.
+---
+---Everything that depends on the row is redone here — the lines, the size, the
+---title and where the float sits — so opening the float and stepping it with
+---`j`/`k` are the same code. The grid's own cursor is moved onto the row too, so
+---closing the float leaves you where you have been reading rather than where
+---you started.
+---@param state SpacetimeRowsDetail
+---@param at SpacetimeRowsCursor
+local function paint_detail(state, at)
+	local buffer = require("spacetime.ui.buffer")
+	local lines, spans, width = detail_lines(at)
+	buffer.paint(state.buf, lines, spans)
+
+	local layout = state.view.layout
+	local line = layout and (layout.first_data_line + state.position - 1) or 1
+	if vim.api.nvim_win_is_valid(state.grid) then
+		local range = layout and layout.ranges[state.position] and layout.ranges[state.position][state.column]
+		pcall(vim.api.nvim_win_set_cursor, state.grid, { line, range and range.start_col or 0 })
+	end
+
+	-- Below the row when it is in the top half of the screen, above it otherwise:
+	-- the float is anchored to the row's buffer position, so it follows the row
+	-- as `j`/`k` move it, and never sits on top of the row it describes.
+	local below = true
+	if vim.api.nvim_win_is_valid(state.grid) then
+		local screen = vim.fn.screenpos(state.grid, line, 1).row
+		below = screen == 0 or screen <= math.floor(vim.o.lines / 2)
+	end
+
+	local total = #state.view.order
+	local max_height = math.max(1, math.floor(vim.o.lines / 2) - 3)
+	local config = {
+		relative = "win",
+		win = state.grid,
+		bufpos = { line - 1, 0 },
+		anchor = below and "NW" or "SW",
+		row = below and 1 or 0,
+		col = 0,
+		width = math.max(20, math.min(width + 1, math.max(20, vim.o.columns - 8))),
+		height = math.max(1, math.min(#lines, max_height)),
+		title = (" %s · row %d of %d "):format(at.view.label or at.view.table_name, state.position, total),
+	}
+	if vim.api.nvim_win_is_valid(state.win) then
+		vim.api.nvim_win_set_config(state.win, config)
+		-- A wrapped value takes more screen rows than it has lines, and how many
+		-- depends on the width just set — so the height is measured, not counted,
+		-- or the last rows of a long value would sit below the float's edge.
+		local ok, measured = pcall(vim.api.nvim_win_text_height, state.win, {})
+		if ok and type(measured) == "table" and measured.all > config.height then
+			vim.api.nvim_win_set_config(state.win, { height = math.min(measured.all, max_height) })
+		end
+	end
+end
+
+---Show the row on `delta` lines away from the one the float is showing.
+---
+---What `j` and `k` in the float do. Stops at either end of the page rather than
+---wrapping or beeping, as `]p` and `[p` do. A float whose view has since been
+---refreshed, paged or replaced has no row to step to, so it closes.
+---@param delta integer
+function M.detail_step(delta)
+	local state = detail
+	if state == nil then
+		return
+	end
+	local current = state.view
+	if current ~= view or current.result ~= state.result or current.status ~= "ready" or current.layout == nil then
+		close_detail()
+		return
+	end
+
+	local position = math.max(1, math.min(#current.order, state.position + delta))
+	if position == state.position then
+		return
+	end
+	local at = row_at(current, position, state.column)
+	if at == nil then
+		return
+	end
+	state.position = position
+	paint_detail(state, at)
+end
+
+---Toggle a float showing every column of the row under the cursor, untruncated.
+---
+---What `<CR>` (and `K`) in the content window does, and the reason a 40-column
+---grid is not lossy: this is where the whole value lives. A long value wraps,
+---indented under its own value column rather than back under the names.
+---
+---Focus moves into the float. There `j` and `k` step to the next and previous
+---row, `<CR>` — the key that opened it — closes it again, and so do `q` and
+---`<Esc>`.
+function M.detail()
+	if detail ~= nil and vim.api.nvim_win_is_valid(detail.win) then
+		close_detail()
+		return
+	end
+	close_detail()
+
+	local at = cell_under_cursor()
+	local grid = content_window()
+	if at == nil or grid == nil then
+		require("spacetime.logger").warn("there is no row under the cursor")
+		return
+	end
+
+	local buffer = require("spacetime.ui.buffer")
 	local bufnr = vim.api.nvim_create_buf(false, true)
 	vim.bo[bufnr].bufhidden = "wipe"
 	vim.bo[bufnr].filetype = buffer.CONTENT_FILETYPE
-	buffer.paint(bufnr, lines, spans)
-	-- After the write, not before it: `buffer.set_lines` restores whatever the
-	-- flag was, so a buffer locked first would simply be unlocked again.
-	vim.bo[bufnr].modifiable = false
 
-	close_detail()
+	-- Opened at a placeholder size and position: `paint_detail` sets the real ones,
+	-- so the first paint and every `j`/`k` after it go through one path.
 	local winid = vim.api.nvim_open_win(bufnr, true, {
-		relative = "cursor",
-		row = 1,
+		relative = "win",
+		win = grid,
+		row = 0,
 		col = 0,
-		width = math.max(20, math.min(width + 1, math.max(20, vim.o.columns - 8))),
-		height = math.max(1, math.min(#lines, math.max(1, vim.o.lines - 6))),
+		width = 20,
+		height = 1,
 		style = "minimal",
 		border = "rounded",
-		title = " " .. (at.view.label or at.view.table_name) .. " ",
+		title = " ",
 	})
-	detail_win = winid
+	-- A long value wraps as a hanging indent under its own value column, not back
+	-- to the left edge under the names. 'breakindent' with `list:-1` indents each
+	-- continuation by the width of what 'formatlistpat' matches, and the pattern
+	-- matches the `  name: ` prefix — up to the first colon, which a SpacetimeDB
+	-- column name cannot contain. 'showbreak' is NONE locally, or the user's own
+	-- marker would be drawn at the start of the hanging indent.
 	vim.wo[winid].wrap = true
+	vim.wo[winid].linebreak = true
+	vim.wo[winid].breakindent = true
+	vim.wo[winid].breakindentopt = "list:-1"
+	vim.wo[winid].showbreak = "NONE"
+	vim.bo[bufnr].formatlistpat = [[^\s*[^:]\+:\s]]
 
-	-- Set directly rather than through a table-driven loop: two keys, both
-	-- closing the same window, are not a key map worth documenting twice. This is
-	-- the float's own buffer, so its `q` shadows nothing — the grid's shared `q`
-	-- lives in the content buffer, and closes the layout rather than the float.
-	for _, lhs in ipairs({ "q", "<Esc>" }) do
-		vim.keymap.set("n", lhs, close_detail, {
-			buffer = bufnr,
-			nowait = true,
-			silent = true,
-			desc = "spacetime: close the row detail",
-		})
+	detail = {
+		win = winid,
+		buf = bufnr,
+		grid = grid,
+		view = at.view,
+		result = at.result,
+		position = at.view.rank[at.index] or 1,
+		column = at.column,
+	}
+	paint_detail(detail, at)
+	-- After the first write, not before it: `buffer.set_lines` restores whatever
+	-- the flag was, so every later repaint leaves the buffer locked too.
+	vim.bo[bufnr].modifiable = false
+
+	-- Set directly rather than through `ui/keys`: this is the float's own buffer,
+	-- wiped when it closes, so there is nothing to unbind. Its `q` and `<CR>`
+	-- shadow nothing — the grid's live in the content buffer.
+	local maps = {
+		{ { "<CR>", "K", "q", "<Esc>" }, close_detail, "close the row detail" },
+		{
+			{ "j", "<Down>" },
+			function()
+				M.detail_step(vim.v.count1)
+			end,
+			"show the next row",
+		},
+		{
+			{ "k", "<Up>" },
+			function()
+				M.detail_step(-vim.v.count1)
+			end,
+			"show the previous row",
+		},
+	}
+	for _, map in ipairs(maps) do
+		for _, lhs in ipairs(map[1]) do
+			vim.keymap.set("n", lhs, map[2], {
+				buffer = bufnr,
+				nowait = true,
+				silent = true,
+				desc = "spacetime: " .. map[3],
+			})
+		end
 	end
 end
 
@@ -675,15 +850,15 @@ M.KEYMAPS = {
 		end,
 	},
 	{
-		keys = { "K" },
-		desc = "show the whole row, every column untruncated",
+		keys = { "<CR>", "K" },
+		desc = "toggle a float of the whole row; j/k in it step through the rows",
 		action = function()
 			M.detail()
 		end,
 	},
 	-- Shared with the sidebar and the log view: the layout is one thing, so `q`
 	-- closes it, `<Tab>` crosses it and `r` refreshes both halves of it from
-	-- either window. The `K` float's own `q` is a mapping in the float's buffer,
+	-- either window. The row float's own `q` is a mapping in the float's buffer,
 	-- so it still wins there and still only closes the float; the float binds
 	-- neither `<Tab>` nor `r` at all.
 	require("spacetime.ui.keys").REFRESH,

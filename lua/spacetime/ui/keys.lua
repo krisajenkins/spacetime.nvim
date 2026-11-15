@@ -38,7 +38,7 @@ local M = {}
 ---are one thing, so `q` closes the layout from either side.
 ---
 ---Defined once and listed by each view's `KEYMAPS`, so the sidebar's `?`, the
----documentation and the mappings cannot disagree about what `q` does. The `K`
+---documentation and the mappings cannot disagree about what `q` does. The row
 ---float in `ui/rows.lua` is not one of those buffers: its own `q` closes the
 ---float and leaves the layout alone.
 ---@type SpacetimeKeymap
@@ -53,8 +53,8 @@ M.CLOSE = {
 ---The other shared key: `<Tab>` moves between the two windows of the layout.
 ---
 ---One key rather than a `<Tab>`/`<S-Tab>` pair, because there are exactly two
----windows — from either one, "the other" is unambiguous. The `K` float does not
----bind it: it keeps `q` and `<Esc>` alone.
+---windows — from either one, "the other" is unambiguous. The row float does not
+---bind it.
 ---
 ---A counterpart that is not on screen is reported and nothing moves, which is the
 ---same rule the sidebar's own keys follow: a key that does not apply says so and

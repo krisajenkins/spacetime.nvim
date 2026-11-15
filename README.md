@@ -243,7 +243,7 @@ timestamps and truncated cells are highlighted.
   the sort applies to the page you are looking at.
 - Cells wider than 40 columns are cut with a `…`, but that is the grid, not the
   data: `y` yanks the whole value of the cell under the cursor, `Y` yanks the
-  row as JSON built from the values the server sent, and `K` floats every
+  row as JSON built from the values the server sent, and `<CR>` floats every
   column of the row untruncated.
 
 Rows are cached per table for the session (page one only); `r` in the sidebar
@@ -491,15 +491,21 @@ In the content window *while it is showing a grid*:
 | `[p`    | Previous page; nothing on the first one                  |
 | `y`     | Yank the cell under the cursor, untruncated              |
 | `Y`     | Yank the whole row as JSON                               |
-| `K`     | Float the whole row, every column untruncated            |
+| `<CR>`  | Toggle a float of the whole row, untruncated             |
+| `K`     | Same as `<CR>`                                           |
 | `r`     | Refresh: refetch this page, and the tree                 |
 | `q`     | Close the layout                                         |
 | `<Tab>` | Move to the other window of the layout                   |
 
 Yanks honour a register prefix (`"+y`) and your `clipboard` setting, exactly as
-any other yank would. In the `K` float, `q` or `<Esc>` closes the float — that
-is a mapping in the float's own buffer, so it closes the float rather than the
-layout.
+any other yank would.
+
+The row float lists the row as `column: value`, one per line, the names
+right-aligned so the values line up, and a long value wraps indented under its
+own value column. Focus moves into it: `j` and `k` step to
+the next and previous row (the grid's cursor follows, in the grid's current sort
+order), and `<CR>`, `q` or `<Esc>` close it. Those are mappings in the float's
+own buffer, so `q` closes the float rather than the layout.
 
 ### Logs
 
@@ -556,7 +562,7 @@ A window is held to `nowrap` while it is showing one of them, and gets its own
 route out. Every view here is column-aligned, and one wrapped line shunts every
 line under it out of true. The content window is your window; the layout only
 borrows it, so nothing global is touched: `sidescroll`, the obvious companion
-to `nowrap`, is a global option and is left exactly as you set it. The `K` row
+to `nowrap`, is a global option and is left exactly as you set it. The row
 float is the exception — it wraps, because it exists to show a value whole.
 
 The sidebar window is additionally `winfixwidth`, with `number`,

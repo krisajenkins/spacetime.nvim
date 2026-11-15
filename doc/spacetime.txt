@@ -515,7 +515,7 @@ highlight group; see |spacetime-highlights|.
 A cell wider than 40 columns is cut and marked with an ellipsis. Nothing is
 rounded or reformatted on the way: a 39-digit identifier is shown to its last
 digit, because a browser that quietly loses precision is worse than no
-browser. The cut is the grid's, not the data's — `y`, `Y` and `K` all give you
+browser. The cut is the grid's, not the data's — `y`, `Y` and <CR> all give you
 the whole value, so nothing on screen is the only copy of anything.
 
                                                          *spacetime-grid-sort*
@@ -560,9 +560,12 @@ what it cut:
         valued by what the server sent rather than by the display text. An
         integer too big for a double is written as a JSON string rather than a
         number, because that is how its digits were preserved.
-    `K`   opens a float showing every column of the row, one per line, each
-        value untruncated. 'wrap' is on, so a long one is all there. `q` or
-        <Esc> closes it.
+    <CR>  toggles a float showing every column of the row as
+        `column: value`, one per line, each value untruncated. A long value
+        wraps at word boundaries, indented under its own value column. Focus moves into the float: `j` and `k`
+        step to the next and previous row in the grid's display order, and
+        the grid's cursor follows; <CR>, `q` or <Esc> closes it. `K` is the
+        same toggle.
 
 `y` and `Y` put their text in the unnamed register, honouring a register
 prefix — `"+Y` puts the row on the system clipboard — and your 'clipboard'
@@ -799,14 +802,14 @@ In the content window while it is showing a grid: >
     [p          previous page
     y           yank the cell under the cursor, untruncated
     Y           yank the row as JSON
-    K           show the whole row, every column untruncated
+    <CR> / K    toggle a float of the whole row; j/k in it step rows
     r           refresh: drop the cache and fetch both halves again
     q           close the layout
     <Tab>       move to the other window of the layout
 <
 See |spacetime-grid-sort|, |spacetime-grid-paging| and |spacetime-grid-yank|.
 `q`, `<Tab>` and `r` are the shared keys — see |spacetime-keys-shared|; `r`
-here refetches the page on screen as well as the tree. In the `K` float `q` is
+here refetches the page on screen as well as the tree. In the row float `q` is
 a mapping in the float's own buffer, so there it closes the float instead; the
 float binds neither `<Tab>` nor `r` at all.
 
@@ -898,7 +901,7 @@ any route out at all. Every view here is column-aligned, and one wrapped line
 shunts every line under it out of true. The content window is YOUR window; the
 layout only borrows it, so nothing global is touched: 'sidescroll', the
 obvious companion to 'nowrap', is a global option and is left exactly as you
-set it. The row detail float (`K`, |spacetime-keys-rows|) is the exception —
+set it. The row detail float (<CR>, |spacetime-keys-rows|) is the exception —
 it wraps, because it exists to show a value whole.
 
 The sidebar window is additionally 'winfixwidth', with 'number',

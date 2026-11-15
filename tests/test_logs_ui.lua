@@ -476,7 +476,7 @@ end
 
 T["switching to the logs and back leaves no stale keymaps"] = function()
 	child.lua([[ vim.cmd('SpacetimeRows spacegym.security') ]])
-	expect.equality(content_keys(), { "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
+	expect.equality(content_keys(), { "<CR>", "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
 
 	child.lua([[ vim.cmd('SpacetimeLogs spacegym') ]])
 	-- The log view's own two keys plus the three shared ones — `q`, `<Tab>` and
@@ -488,7 +488,7 @@ T["switching to the logs and back leaves no stale keymaps"] = function()
 
 	-- And going back to the grid binds them again, over the logs.
 	child.lua([[ vim.cmd('SpacetimeRows spacegym.security') ]])
-	expect.equality(content_keys(), { "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
+	expect.equality(content_keys(), { "<CR>", "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
 	expect.equality(content_lines()[1]:find("1 row", 1, true) ~= nil, true)
 end
 
@@ -514,7 +514,7 @@ T["a log response that lands after the rows view took the buffer is dropped"] = 
 
 	-- The grid is still on screen, and the log lines went nowhere near it.
 	expect.equality(content_lines()[1]:find("1 row", 1, true) ~= nil, true)
-	expect.equality(content_keys(), { "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
+	expect.equality(content_keys(), { "<CR>", "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
 end
 
 return T
