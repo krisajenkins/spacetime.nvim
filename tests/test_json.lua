@@ -119,4 +119,32 @@ T["decoding the live schema fixture stays within a few milliseconds"] = function
 	expect.equality(best < 5e6, true)
 end
 
+T["pretty indents nested values and keeps a given top-level key order"] = function()
+	local value = json.decode('{"zeta":1,"alpha":[0,"x"],"none":null,"empty":[],"obj":{"b":true,"a":{}}}')
+	expect.equality(
+		json.pretty(value, { "zeta", "alpha", "none", "empty", "obj" }),
+		table.concat({
+			"{",
+			'  "zeta": 1,',
+			'  "alpha": [',
+			"    0,",
+			'    "x"',
+			"  ],",
+			'  "none": null,',
+			'  "empty": [],',
+			'  "obj": {',
+			'    "a": {},',
+			'    "b": true',
+			"  }",
+			"}",
+		}, "\n")
+	)
+end
+
+T["pretty round-trips through the decoder, big integers included"] = function()
+	local text = '{"id":' .. U128 .. ',"tags":["a","b"]}'
+	local value = json.decode(text)
+	expect.equality(json.decode(json.pretty(value)), value)
+end
+
 return T

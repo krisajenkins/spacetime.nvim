@@ -564,8 +564,10 @@ what it cut:
         `column: value`, one per line, each value untruncated. A long value
         wraps at word boundaries, indented under its own value column. Focus moves into the float: `j` and `k`
         step to the next and previous row in the grid's display order, and
-        the grid's cursor follows; <CR>, `q` or <Esc> closes it. `K` is the
-        same toggle.
+        the grid's cursor follows; `y` yanks the row as indented JSON, in
+        column order, to the `+` register (the system clipboard) unless a
+        register prefix names another; <CR>, `q` or <Esc> closes it. `K` is
+        the same toggle.
 
 `y` and `Y` put their text in the unnamed register, honouring a register
 prefix — `"+Y` puts the row on the system clipboard — and your 'clipboard'

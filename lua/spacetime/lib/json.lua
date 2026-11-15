@@ -176,6 +176,67 @@ function M.encode(value)
 	return require("spacetime.lib.runtime").get().json_encode(value)
 end
 
+---Whether `t` is a non-empty sequence: keys exactly `1..#t`.
+---@param t table
+---@return boolean
+local function is_sequence(t)
+	local n = #t
+	if n == 0 then
+		return false
+	end
+	local count = 0
+	for _ in pairs(t) do
+		count = count + 1
+	end
+	return count == n
+end
+
+---Encode a Lua value as indented, human-readable JSON.
+---
+---The runtime's encoder has no indent option on every Neovim this plugin
+---supports, so the nesting is done here and only the leaves — scalars, the null
+---sentinel, and *empty* tables — go through `M.encode`. Leaving empty tables to
+---the encoder is deliberate: it is the one that knows whether a decoded `{}`
+---was an object or an array, and it spells each back the way it arrived.
+---
+---Object keys are sorted, so the output is stable, unless `order` is given for
+---the top-level object: then its keys come out in that order, which is how a
+---row keeps the order of its columns.
+---@param value any
+---@param order? string[] Key order for a top-level object.
+---@return string
+function M.pretty(value, order)
+	local function render(v, depth, keys)
+		if type(v) ~= "table" or next(v) == nil then
+			return M.encode(v == nil and require("spacetime.lib.runtime").get().null or v)
+		end
+		local inner = string.rep("  ", depth + 1)
+		local items = {}
+		if keys == nil and is_sequence(v) then
+			for i = 1, #v do
+				items[i] = inner .. render(v[i], depth + 1)
+			end
+			return "[\n" .. table.concat(items, ",\n") .. "\n" .. string.rep("  ", depth) .. "]"
+		end
+		if keys == nil then
+			keys = {}
+			for k in pairs(v) do
+				keys[#keys + 1] = tostring(k)
+			end
+			table.sort(keys)
+		end
+		for i, k in ipairs(keys) do
+			local item = v[k]
+			if item == nil then
+				item = v[tonumber(k)]
+			end
+			items[i] = inner .. M.encode(k) .. ": " .. render(item, depth + 1)
+		end
+		return "{\n" .. table.concat(items, ",\n") .. "\n" .. string.rep("  ", depth) .. "}"
+	end
+	return render(value, 0, order)
+end
+
 ---Whether `value` is absent or a JSON `null` as `M.decode` produced it.
 ---
 ---The one place `lib/` compares against the null sentinel, so no module above

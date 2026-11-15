@@ -504,8 +504,11 @@ The row float lists the row as `column: value`, one per line, the names
 right-aligned so the values line up, and a long value wraps indented under its
 own value column. Focus moves into it: `j` and `k` step to
 the next and previous row (the grid's cursor follows, in the grid's current sort
-order), and `<CR>`, `q` or `<Esc>` close it. Those are mappings in the float's
-own buffer, so `q` closes the float rather than the layout.
+order), `y` copies the row to the system clipboard as indented JSON (columns in
+grid order; a register prefix such as `"ay` sends it there instead), and
+`<CR>`, `q` or `<Esc>` close it. Those are mappings in the float's own buffer,
+so `q` closes the float rather than the layout and `y` yanks the row rather than
+a cell.
 
 ### Logs
 

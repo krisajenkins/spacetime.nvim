@@ -731,6 +731,46 @@ T["a long value wraps under its own value column, whatever the user's showbreak"
 	expect.equality(rows[#rows]:find("scale: 0", 1, true) ~= nil, true)
 end
 
+T["y in the float yanks the row as indented JSON, to the clipboard unless a register is named"] = function()
+	serve_sql('"alpha"', 200, read("sql_rows.json"))
+	expand_to(2)
+	child.type_keys("<CR>")
+	focus_content()
+	on_long_description()
+	-- Recorded rather than written: a real `+` would be the clipboard of whoever
+	-- runs the suite.
+	child.lua([[
+		YANKED = {}
+		vim.fn.setreg = function(register, text) YANKED[#YANKED + 1] = { register, text } end
+	]])
+
+	child.type_keys("<CR>", "y")
+	child.type_keys('"ay')
+
+	local yanked = child.lua_get([[YANKED]])
+	expect.equality(#yanked, 2)
+	expect.equality(yanked[1][1], "+")
+	expect.equality(yanked[2][1], "a")
+	expect.equality(yanked[1][2], yanked[2][2])
+	-- Columns in grid order, one per line, raw values rather than display text.
+	expect.equality(
+		yanked[1][2],
+		table.concat({
+			"{",
+			'  "security_id": "PASS",',
+			'  "description": "Gym class pass — 1 unit redeems 1 class booking",',
+			'  "code": [',
+			"    0,",
+			'    "🎟"',
+			"  ],",
+			'  "scale": 0',
+			"}",
+		}, "\n")
+	)
+	-- Yanking leaves the float open.
+	expect.equality(float_count(), 1)
+end
+
 T["K is the same toggle, and q or <Esc> close the float rather than the layout"] = function()
 	serve_sql('"alpha"', 200, read("sql_rows.json"))
 	expand_to(2)

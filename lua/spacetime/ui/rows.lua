@@ -463,7 +463,9 @@ end
 ---print one.
 ---@param text any Anything but a non-empty string is nothing to yank.
 ---@param what string What is being yanked, for the confirmation message.
-local function yank(text, what)
+---@param default? string The register to use when the keystroke named none —
+---`"`, unprefixed and with no 'clipboard' setting. Absent means `"` itself.
+local function yank(text, what, default)
 	local logger = require("spacetime.logger")
 	if type(text) ~= "string" or text == "" then
 		logger.warn("there is nothing to yank here")
@@ -473,6 +475,9 @@ local function yank(text, what)
 	local register = vim.v.register
 	if type(register) ~= "string" or register == "" then
 		register = '"'
+	end
+	if register == '"' and default then
+		register = default
 	end
 	vim.fn.setreg(register, text)
 	logger.info(("yanked %s (%d bytes) to register %s"):format(what, #text, register))
@@ -677,6 +682,37 @@ local function paint_detail(state, at)
 	end
 end
 
+---Yank the row the float is showing as indented JSON, to the system clipboard.
+---
+---What `y` in the float does. The values are the raw decoded ones, as `Y` in the
+---grid yanks them, but laid out one column per line in column order, which is
+---what a row pasted into an issue or a chat wants to look like. It goes to `+`
+---unless a register prefix names another: `"ay` still yanks into `a`.
+function M.detail_yank()
+	local state = detail
+	if state == nil then
+		return
+	end
+	local current = state.view
+	local at = current.result == state.result and row_at(current, state.position, state.column) or nil
+	if at == nil then
+		require("spacetime.logger").warn("this row is no longer on screen")
+		return
+	end
+
+	local object, order = {}, {}
+	for c, column in ipairs(at.result.columns) do
+		order[c] = column.name
+		object[column.name] = at.row[c]
+	end
+	local ok, encoded = pcall(require("spacetime.lib.json").pretty, object, order)
+	if not ok or type(encoded) ~= "string" then
+		require("spacetime.logger").warn("this row cannot be encoded as JSON")
+		return
+	end
+	yank(encoded, "row", "+")
+end
+
 ---Show the row on `delta` lines away from the one the float is showing.
 ---
 ---What `j` and `k` in the float do. Stops at either end of the page rather than
@@ -786,6 +822,7 @@ function M.detail()
 			end,
 			"show the next row",
 		},
+		{ { "y" }, M.detail_yank, "yank the row as indented JSON to the clipboard" },
 		{
 			{ "k", "<Up>" },
 			function()
