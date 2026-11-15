@@ -865,6 +865,27 @@ T[":SpacetimeRows on a bare name with no project database says which to write"] 
 	expect.equality(notified[1]:find("db.alpha", 1, true) ~= nil, true)
 end
 
+T[":SpacetimeRows reads a bare namespace.table as the configured database's submodule table"] = function()
+	serve_sql('"issues.label"', 200, one_column("id", "from issues.label"))
+	child.lua([[
+		vim.env.SPACETIMEDB_DATABASE = 'crew'
+		local fixture = require('tests.helpers.fixtures').read('schema_v10_submodules.json')
+		local parsed = require('spacetime.lib.schema').parse(require('spacetime.lib.json').decode(fixture))
+		STATE.cache_set(STATE.key('schema', 'crew'), parsed)
+		vim.cmd('SpacetimeRows issues.label')
+	]])
+
+	expect.equality(child.lua_get([[QUERIES]]), { 'SELECT * FROM "issues.label" LIMIT 100' })
+	expect.equality(#child.lua_get([[NOTIFIED]]), 0)
+
+	-- Qualified with the database, there is nothing to guess: the same table, so
+	-- the same cached rows, and no second query.
+	child.lua([[ STATE.cache_invalidate(STATE.key('schema', 'crew')); vim.cmd('SpacetimeRows crew.issues.label') ]])
+	expect.equality(content_lines(), { "1 row · 1µs", "id", "from issues.label" })
+	expect.equality(#child.lua_get([[QUERIES]]), 1)
+	expect.equality(#child.lua_get([[NOTIFIED]]), 0)
+end
+
 --------------------------------------------------------------------------------
 -- Errors
 --------------------------------------------------------------------------------

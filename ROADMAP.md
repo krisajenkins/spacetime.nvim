@@ -321,6 +321,19 @@ normalise into the same internal model. About ten lines, and it keeps old server
 `CaseConversionPolicy`). The parser must skip unrecognised sections silently rather than
 erroring.
 
+`Submodules` was on that list until a module that used one showed up and its tables
+silently disappeared from the sidebar. Each entry is `{namespace, module}`, where `module`
+is a whole nested `{sections: [...]}` definition with **its own typespace**: its
+`product_type_ref`s and `Ref`s start again at 0. Probed against a live 2.14.1 server, its
+tables are addressed as `namespace.table` (`SELECT * FROM "issues.issue_event"`; the
+unquoted `issues.issue_event`, `issues.issueEvent` and `"issues"."issue_event"` all work
+too), and its reducers as `namespace.canonical` (`call/issues.label_create` is routed;
+`call/issues.labelCreate` is a 404). `lib/schema.lua` parses each submodule with the same
+code and folds it into the parent. It appends the submodule's typespace to the parent's
+and rebases every `Ref` by the parent's length, so the model keeps exactly one typespace
+and nothing downstream knows submodules exist. Then it qualifies every name with the
+namespace. v9 has no field for submodules, so a v9-only server can't show them.
+
 `Procedures` was on that list until it was read. It is the second thing only v10 carries:
 a procedure is a callable function that is *not* automatically transactional and answers
 with a single value rather than an `ok`/`err` pair (`crates/bindings/src/lib.rs:714`). The

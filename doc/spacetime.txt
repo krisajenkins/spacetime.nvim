@@ -123,7 +123,9 @@ The sidebar then lists the databases belonging to your identity. From there:
     <CR>    on a database expands it, fetching its schema once, and lists its
             tables, then its views, then SpacetimeDB's `st_*` system tables,
             each prefixed with a kind icon and an access icon
-            (|spacetime-sidebar-glyphs|).
+            (|spacetime-sidebar-glyphs|). A module's submodules each get a
+            group between its own entries and the system tables; see
+            |spacetime-submodules|.
     <CR>    on a table or view runs `SELECT * FROM "tbl" LIMIT 100` and
             renders the answer in the content window as a grid.
     s       on a table or view shows its schema there instead; `F` lists the
@@ -149,7 +151,7 @@ session; `r` in the sidebar drops the cache and fetches again.
 Every table and view is prefixed with two glyphs — what it is, then who can
 read it:
 
-    ▸ ▾     a database, collapsed or expanded
+    ▸ ▾     a database or a submodule group, collapsed or expanded
     📋      a table
     👓      a view
     🔧      one of SpacetimeDB's own `st_*` system tables
@@ -162,6 +164,25 @@ access comes from its `table_access` and a view's from its `is_public`; system
 tables are marked the same way as any other table. Set |spacetime-opt-icons| to
 `"ascii"` for `t`/`v`/`s` and `+`/`-` instead, or to `"none"` for no icon
 columns at all, on a terminal with no emoji font.
+
+                                                        *spacetime-submodules*
+A module can include submodules, each under a namespace. Their tables are
+addressed as `namespace.table`, for example `SELECT * FROM "issues.label"`,
+and the sidebar lists them in one group per namespace, after the module's own
+tables and views and before the system tables: >
+
+    ▾ crew
+        📋🌎 agent
+        👓🌎 readyTasks
+        ▾ issues
+            📋🌎 collaborator
+            📋🌎 label
+<
+Inside the group a table is shown without its namespace. Everything else uses
+the qualified name: `y` yanks `issues.label`, and the content title shows it.
+<CR> on the group folds and unfolds it. Reducers and procedures are named the
+same way, `issues.labelCreate`. Submodules exist only in schema v10, so a
+server that only speaks v9 doesn't show them.
 
 Every emoji here is "wide" by Unicode, so a terminal that draws them narrow
 draws all of them narrow: the names stay in one column and only that column's
@@ -211,6 +232,12 @@ in which case it is the one the connection resolved to, usually your
 project's `spacetime.json`. With a database in neither place, the command says
 so and does nothing. Either spelling of the table works, the source one
 (`ledgerEntry`) or the SQL one (`ledger_entry`).
+
+A submodule's table carries its namespace (|spacetime-submodules|), so
+`crew.issues.label` names the database as well. Database names can't contain
+dots, so that form is never ambiguous. A bare `issues.label` means the
+configured database's table if that database's cached schema has one by that
+name, and `issues` the database otherwise.
 
 COMPLETION                                              *spacetime-completion*
 
@@ -1025,6 +1052,7 @@ any of them without patching the plugin. >
     SpacetimeTable          user tables
     SpacetimeView           views
     SpacetimeSystemTable    st_* system tables
+    SpacetimeNamespace      submodule namespace groups
     SpacetimeNull           NULL cells
     SpacetimePrimaryKey     primary-key columns
     SpacetimeSpecial        identity, connection-id and timestamp newtypes

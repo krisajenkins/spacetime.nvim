@@ -18,9 +18,12 @@
 --
 -- 1. **Unrecognised sections are skipped in silence.** `RawModuleDefV10Section`
 --    is `#[non_exhaustive]` upstream and the checkout already has
---    `HttpHandlers`, `HttpRoutes`, `ViewPrimaryKeys`, `Submodules` and
+--    `HttpHandlers`, `HttpRoutes`, `ViewPrimaryKeys` and
 --    `CaseConversionPolicy` queued up. Sections are bucketed by tag and then
---    looked up by name, so a tag nobody asks for is never seen.
+--    looked up by name, so a tag nobody asks for is never seen. `Submodules` is
+--    the exception that *is* read: each one is a whole nested module, parsed by
+--    the same code and folded in under its namespace (see `merge_submodule`).
+--    v9 has no counterpart, so a v9 model never sees a submodule's tables.
 -- 2. **`product_type_ref` is 0-based; Lua is 1-based.** `M.type_at` is the one
 --    accessor that adds the one, and `typespace` is never indexed anywhere else
 --    in the file.
@@ -94,6 +97,8 @@ local M = {}
 ---@class SpacetimeSchemaTable
 ---@field name string Display name: v10 `source_name` (`"ledgerEntry"`), v9 `name`.
 ---@field canonical string SQL name (`"ledger_entry"`). Query this, display `name`.
+---@field namespace? string The submodule it came from (`"issues"`); `nil` at the top level.
+---Both names above already carry it as a prefix: `"issues.issueEvent"`, `"issues.issue_event"`.
 ---@field product_type_ref integer|nil 0-based.
 ---@field columns SpacetimeSchemaColumn[] In column order.
 ---@field primary_key integer[] 0-based column ids.
@@ -109,6 +114,7 @@ local M = {}
 ---@class SpacetimeSchemaView
 ---@field name string Display name.
 ---@field canonical string
+---@field namespace? string The submodule it came from; `nil` at the top level. Names carry it as a prefix.
 ---@field index integer|nil View index as sent.
 ---@field is_public boolean
 ---@field is_anonymous boolean
@@ -121,6 +127,7 @@ local M = {}
 ---@class SpacetimeSchemaReducer
 ---@field name string Display name (v10 `"onConnect"`, v9 `"on_connect"`).
 ---@field canonical string
+---@field namespace? string The submodule it came from; `nil` at the top level. Names carry it as a prefix.
 ---@field params SpacetimeSchemaParam[]
 ---@field visibility string|nil `"ClientCallable"`/`"Private"`; **`nil` on v9**.
 ---@field ok_return_type table|nil v10 only.
@@ -142,6 +149,7 @@ local M = {}
 ---@class SpacetimeSchemaProcedure
 ---@field name string Display name, the module's own spelling.
 ---@field canonical string The name to call. Call this, display `name`.
+---@field namespace? string The submodule it came from; `nil` at the top level. Names carry it as a prefix.
 ---@field params SpacetimeSchemaParam[]
 ---@field visibility string|nil `"ClientCallable"`/`"Private"`.
 ---@field return_type table|nil Raw AlgebraicType. One value, not an `ok`/`err` pair.
@@ -621,6 +629,165 @@ local function attach_schedules(model)
 end
 
 --------------------------------------------------------------------------------
+-- Submodules: namespaced modules nested inside a v10 module
+--------------------------------------------------------------------------------
+
+---A copy of a raw AlgebraicType with every `{Ref = n}` inside it moved to
+---`{Ref = n + offset}`.
+---
+---A submodule's refs index *its own* typespace. Appending that typespace to the
+---parent's and moving every ref by the parent's length is what lets the merged
+---model keep exactly one typespace, so `M.type_at`, `lib/value.lua`,
+---`lib/bsatn.lua` and `lib/sort.lua` resolve a submodule's types with no idea
+---that a submodule exists. A ref left unmoved would not fail — it would resolve
+---to some unrelated type of the parent's, and render wrong names silently.
+---
+---A `Ref` is recognised as a table whose only key is `Ref` and whose value is a
+---number; no other wire object has that shape (a product element is
+---`{name, algebraic_type}`), so the walk can be generic rather than following
+---every AlgebraicType variant by name.
+---@param value any
+---@param offset integer
+---@return any
+local function rebase(value, offset)
+	if type(value) ~= "table" then
+		return value
+	end
+	local key = next(value)
+	if key == "Ref" and type(value.Ref) == "number" and next(value, key) == nil then
+		return { Ref = value.Ref + offset }
+	end
+	local out = {}
+	for k, v in pairs(value) do
+		out[k] = rebase(v, offset)
+	end
+	return out
+end
+
+---Rebase a 0-based ref, leaving an absent one absent.
+---@param ref integer|nil
+---@param offset integer
+---@return integer|nil
+local function rebase_ref(ref, offset)
+	return type(ref) == "number" and ref + offset or ref
+end
+
+---Rebase the types a parameter list carries, in place.
+---@param params SpacetimeSchemaParam[]
+---@param offset integer
+local function rebase_params(params, offset)
+	for _, param in ipairs(params) do
+		param.type = rebase(param.type, offset)
+	end
+end
+
+---Rebase the types a column list carries, in place.
+---@param columns SpacetimeSchemaColumn[]
+---@param offset integer
+local function rebase_columns(columns, offset)
+	for _, column in ipairs(columns) do
+		column.type = rebase(column.type, offset)
+	end
+end
+
+---Fold an already-parsed submodule into its parent, in place.
+---
+---Everything the submodule names is qualified with `namespace.`: display name
+---and canonical name both, because that is how the server addresses them —
+---`SELECT * FROM "issues.issue_event"` and `POST …/call/issues.label_create`.
+---Each entry also gains `namespace`, which is what the sidebar groups on. A
+---nested submodule has already been folded into `sub` by the recursive parse,
+---so its entries arrive as `inner.x` and leave as `namespace.inner.x`.
+---
+---The submodule's lifecycle reducers keep their `lifecycle` tag but do not
+---enter `model.lifecycle`: that map has one slot per kind, and the parent's
+---own `Init` is the one it describes.
+---@param model SpacetimeSchema The parent, mutated.
+---@param namespace string
+---@param sub SpacetimeSchema The submodule, freshly parsed and consumed.
+local function merge_submodule(model, namespace, sub)
+	local offset = #model.typespace
+	for _, ty in ipairs(sub.typespace) do
+		model.typespace[#model.typespace + 1] = rebase(ty, offset)
+	end
+
+	---@param name string
+	---@return string
+	local function qualify(name)
+		return namespace .. "." .. name
+	end
+
+	---Qualify an entry's names and record which namespace it came from.
+	---@param entry table
+	local function adopt(entry)
+		entry.name = qualify(entry.name)
+		entry.canonical = qualify(entry.canonical)
+		entry.namespace = entry.namespace ~= nil and qualify(entry.namespace) or namespace
+	end
+
+	for _, alias in ipairs(sub.types) do
+		local scope = { namespace }
+		for _, segment in ipairs(alias.scope) do
+			scope[#scope + 1] = segment
+		end
+		alias.scope = scope
+		if alias.ref >= 0 then
+			alias.ref = alias.ref + offset
+		end
+		model.types[#model.types + 1] = alias
+	end
+
+	for _, entry in ipairs(sub.tables) do
+		adopt(entry)
+		entry.product_type_ref = rebase_ref(entry.product_type_ref, offset)
+		rebase_columns(entry.columns, offset)
+		-- `M.SYSTEM_TABLES` names the database's own `st_*` tables, which live at
+		-- the top level; a submodule table that happens to share a name is not one.
+		entry.is_system = entry.table_type == "System"
+		entry.schedule = nil
+		model.tables[#model.tables + 1] = entry
+	end
+
+	for _, entry in ipairs(sub.views) do
+		adopt(entry)
+		entry.product_type_ref = rebase_ref(entry.product_type_ref, offset)
+		entry.return_type = rebase(entry.return_type, offset)
+		rebase_params(entry.params, offset)
+		rebase_columns(entry.columns, offset)
+		model.views[#model.views + 1] = entry
+	end
+
+	for _, entry in ipairs(sub.reducers) do
+		adopt(entry)
+		rebase_params(entry.params, offset)
+		entry.ok_return_type = rebase(entry.ok_return_type, offset)
+		entry.err_return_type = rebase(entry.err_return_type, offset)
+		model.reducers[#model.reducers + 1] = entry
+	end
+
+	for _, entry in ipairs(sub.procedures) do
+		adopt(entry)
+		rebase_params(entry.params, offset)
+		entry.return_type = rebase(entry.return_type, offset)
+		model.procedures[#model.procedures + 1] = entry
+	end
+
+	-- Re-attached by the parent's `attach_schedules`, which joins on the
+	-- now-qualified canonical table name.
+	for _, schedule in ipairs(sub.schedules) do
+		schedule.table = qualify(schedule.table)
+		schedule.reducer = qualify(schedule.reducer)
+		model.schedules[#model.schedules + 1] = schedule
+	end
+
+	for _, kind in ipairs({ "tables", "functions" }) do
+		for source, canonical in pairs(sub.names[kind].to_canonical) do
+			record_name(model.names[kind], qualify(source), qualify(canonical))
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
 -- v10: the sectioned shape
 --------------------------------------------------------------------------------
 
@@ -762,6 +929,18 @@ local function parse_v10(value)
 			if entry.canonical == reducer then
 				entry.lifecycle = kind
 			end
+		end
+	end
+
+	-- After the lifecycle join, so a submodule's `init` cannot be mistaken for
+	-- the parent's: its name is already `namespace.init` by the time it lands.
+	-- An entry without a namespace or a sectioned module is skipped in silence,
+	-- like any other section this file cannot read.
+	for _, raw in ipairs(list(sections.Submodules)) do
+		local namespace = type(raw) == "table" and text(raw.namespace) or nil
+		local module = type(raw) == "table" and raw.module or nil
+		if namespace ~= nil and namespace ~= "" and type(module) == "table" and type(module.sections) == "table" then
+			merge_submodule(model, namespace, parse_v10(module))
 		end
 	end
 

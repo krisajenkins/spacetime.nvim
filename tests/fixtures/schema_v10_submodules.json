@@ -1,0 +1,4469 @@
+{
+  "sections": [
+    { "CaseConversionPolicy": { "None": [] } },
+    { "Environment": [] },
+    {
+      "Typespace": {
+        "types": [
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "identity" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__identity__" },
+                          "algebraic_type": { "U256": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "added_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "id" }, "algebraic_type": { "U64": [] } },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "status" },
+                  "algebraic_type": { "Ref": 2 }
+                },
+                {
+                  "name": { "some": "goal" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "host" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "repo_path" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "bookmark" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "created_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Sum": {
+              "variants": [
+                {
+                  "name": { "some": "active" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "done" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "tornDown" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "id" }, "algebraic_type": { "U64": [] } },
+                {
+                  "name": { "some": "workstream_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "title" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "brief" },
+                  "algebraic_type": { "String": [] }
+                },
+                { "name": { "some": "kind" }, "algebraic_type": { "Ref": 4 } },
+                {
+                  "name": { "some": "status" },
+                  "algebraic_type": { "Ref": 5 }
+                },
+                {
+                  "name": { "some": "impact" },
+                  "algebraic_type": { "U32": [] }
+                },
+                {
+                  "name": { "some": "effort_days" },
+                  "algebraic_type": { "F64": [] }
+                },
+                {
+                  "name": { "some": "owner_agent_id" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "U64": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "claim_expires_at" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": {
+                                    "some": "__timestamp_micros_since_unix_epoch__"
+                                  },
+                                  "algebraic_type": { "I64": [] }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "change_ids" },
+                  "algebraic_type": { "Array": { "String": [] } }
+                },
+                {
+                  "name": { "some": "created_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "updated_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Sum": {
+              "variants": [
+                {
+                  "name": { "some": "work" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "review" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "finding" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "human" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Sum": {
+              "variants": [
+                {
+                  "name": { "some": "open" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "claimed" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "closed" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "done" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "id" }, "algebraic_type": { "U64": [] } },
+                {
+                  "name": { "some": "blocker_task_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "blocked_task_id" },
+                  "algebraic_type": { "U64": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "id" }, "algebraic_type": { "U64": [] } },
+                {
+                  "name": { "some": "task_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "author_agent_id" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "U64": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                { "name": { "some": "kind" }, "algebraic_type": { "Ref": 8 } },
+                {
+                  "name": { "some": "body" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "created_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Sum": {
+              "variants": [
+                {
+                  "name": { "some": "note" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "evidence" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "verdict" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "id" }, "algebraic_type": { "U64": [] } },
+                {
+                  "name": { "some": "identity" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__identity__" },
+                          "algebraic_type": { "U256": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "workstream_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                { "name": { "some": "role" }, "algebraic_type": { "Ref": 10 } },
+                {
+                  "name": { "some": "harness" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "model" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "host" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "zellij_session" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "zellij_pane_id" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "jj_workspace" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "workspace_path" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "state" },
+                  "algebraic_type": { "Ref": 11 }
+                },
+                {
+                  "name": { "some": "state_reason" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "turn_count" },
+                  "algebraic_type": { "U32": [] }
+                },
+                {
+                  "name": { "some": "spawned_by_agent_id" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "U64": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "created_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Sum": {
+              "variants": [
+                {
+                  "name": { "some": "orchestrator" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "worker" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Sum": {
+              "variants": [
+                {
+                  "name": { "some": "starting" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "idle" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "working" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "blocked" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "needsHuman" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                },
+                {
+                  "name": { "some": "dead" },
+                  "algebraic_type": { "Product": { "elements": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "agent_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "last_heartbeat" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "connection_id" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__connection_id__" },
+                          "algebraic_type": { "U128": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "identity" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__identity__" },
+                          "algebraic_type": { "U256": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "connected_at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "id" }, "algebraic_type": { "U64": [] } },
+                {
+                  "name": { "some": "at" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": {
+                            "some": "__timestamp_micros_since_unix_epoch__"
+                          },
+                          "algebraic_type": { "I64": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "actor" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__identity__" },
+                          "algebraic_type": { "U256": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "agent_id" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "U64": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "workstream_id" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "U64": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "intent" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "entity" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "entity_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "payload" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "scheduled_id" },
+                  "algebraic_type": { "U64": [] }
+                },
+                {
+                  "name": { "some": "scheduled_at" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "Interval" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": {
+                                    "some": "__time_duration_micros__"
+                                  },
+                                  "algebraic_type": { "I64": [] }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "name": { "some": "Time" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": {
+                                    "some": "__timestamp_micros_since_unix_epoch__"
+                                  },
+                                  "algebraic_type": { "I64": [] }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "reason" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          { "Product": { "elements": [] } },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "identity" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__identity__" },
+                          "algebraic_type": { "U256": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                { "name": { "some": "role" }, "algebraic_type": { "Ref": 10 } },
+                {
+                  "name": { "some": "harness" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "model" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "host" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "zellij_session" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "jj_workspace" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "workspace_path" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "state" },
+                  "algebraic_type": { "Ref": 11 }
+                },
+                {
+                  "name": { "some": "reason" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "turn_started" },
+                  "algebraic_type": { "Bool": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "zellij_pane_id" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                { "name": { "some": "timer" }, "algebraic_type": { "Ref": 15 } }
+              ]
+            }
+          },
+          { "Product": { "elements": [] } },
+          { "Product": { "elements": [] } },
+          { "Product": { "elements": [] } },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "identity" },
+                  "algebraic_type": {
+                    "Product": {
+                      "elements": [
+                        {
+                          "name": { "some": "__identity__" },
+                          "algebraic_type": { "U256": [] }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream_id" },
+                  "algebraic_type": { "U64": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "note" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "title" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "brief" },
+                  "algebraic_type": { "String": [] }
+                },
+                { "name": { "some": "kind" }, "algebraic_type": { "Ref": 4 } },
+                {
+                  "name": { "some": "impact" },
+                  "algebraic_type": { "U32": [] }
+                },
+                {
+                  "name": { "some": "effort_days" },
+                  "algebraic_type": { "F64": [] }
+                },
+                {
+                  "name": { "some": "blocked_by" },
+                  "algebraic_type": { "Array": { "String": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "blocker" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "blocked" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "for_agent" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          { "Product": { "elements": [] } },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "evidence" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "change_ids" },
+                  "algebraic_type": { "Array": { "String": [] } }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "title" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "brief" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "impact" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "name": { "some": "effort_days" },
+                  "algebraic_type": {
+                    "Sum": {
+                      "variants": [
+                        {
+                          "name": { "some": "some" },
+                          "algebraic_type": { "F64": [] }
+                        },
+                        {
+                          "name": { "some": "none" },
+                          "algebraic_type": { "Product": { "elements": [] } }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "body" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "note" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "slug" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "note" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "blocker" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "blocked" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "name" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "goal" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "host" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "repo_path" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "bookmark" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                },
+                {
+                  "name": { "some": "force" },
+                  "algebraic_type": { "Bool": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          },
+          {
+            "Product": {
+              "elements": [
+                {
+                  "name": { "some": "workstream" },
+                  "algebraic_type": { "String": [] }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Types": [
+        {
+          "source_name": { "scope": [], "source_name": "WorkstreamCreate" },
+          "ty": 39,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskClaimNext" },
+          "ty": 31,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "Session" },
+          "ty": 13,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "Task" },
+          "ty": 3,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "WorkstreamReopen" },
+          "ty": 41,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentRole" },
+          "ty": 10,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "Init" },
+          "ty": 22,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskAdd" },
+          "ty": 28,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskClaim" },
+          "ty": 30,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "Operator" },
+          "ty": 0,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "ReadyTasks" },
+          "ty": 26,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskNoteAdd" },
+          "ty": 34,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "Agent" },
+          "ty": 9,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskBlock" },
+          "ty": 29,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskAccept" },
+          "ty": 27,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskStatus" },
+          "ty": 5,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentReport" },
+          "ty": 19,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "StallCheck" },
+          "ty": 15,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "Workstream" },
+          "ty": 1,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentPulse" },
+          "ty": 12,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskResolve" },
+          "ty": 37,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskClose" },
+          "ty": 32,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentSetPane" },
+          "ty": 20,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskEdit" },
+          "ty": 33,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskEdge" },
+          "ty": 6,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskUnblock" },
+          "ty": 38,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskReject" },
+          "ty": 35,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "WorkstreamDone" },
+          "ty": 40,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "WorkstreamStatus" },
+          "ty": 2,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentClose" },
+          "ty": 16,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "CheckStalls" },
+          "ty": 21,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentState" },
+          "ty": 11,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "OperatorGrant" },
+          "ty": 25,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskRelease" },
+          "ty": 36,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "OnDisconnect" },
+          "ty": 24,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentRegister" },
+          "ty": 18,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "WorkstreamTeardown" },
+          "ty": 42,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "History" },
+          "ty": 14,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "OnConnect" },
+          "ty": 23,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskKind" },
+          "ty": 4,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "AgentHeartbeat" },
+          "ty": 17,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "NoteKind" },
+          "ty": 8,
+          "custom_ordering": true
+        },
+        {
+          "source_name": { "scope": [], "source_name": "TaskNote" },
+          "ty": 7,
+          "custom_ordering": true
+        }
+      ]
+    },
+    {
+      "Tables": [
+        {
+          "source_name": "history",
+          "product_type_ref": 14,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "history_id_idx_btree" },
+              "accessor_name": { "some": "id" },
+              "algorithm": { "BTree": [0] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "history_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "history_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "stallCheck",
+          "product_type_ref": 15,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "stallCheck_scheduledId_idx_btree" },
+              "accessor_name": { "some": "scheduledId" },
+              "algorithm": { "BTree": [0] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "stall_check_scheduled_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "stall_check_scheduled_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Private": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "agentPulse",
+          "product_type_ref": 12,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "agentPulse_agentId_idx_btree" },
+              "accessor_name": { "some": "agentId" },
+              "algorithm": { "BTree": [0] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "agent_pulse_agent_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "task",
+          "product_type_ref": 3,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "task_workstreamId_idx_btree" },
+              "accessor_name": { "some": "workstreamId" },
+              "algorithm": { "BTree": [1] }
+            },
+            {
+              "source_name": { "some": "task_id_idx_btree" },
+              "accessor_name": { "some": "id" },
+              "algorithm": { "BTree": [0] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "task_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "task_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "workstream",
+          "product_type_ref": 1,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "workstream_id_idx_btree" },
+              "accessor_name": { "some": "id" },
+              "algorithm": { "BTree": [0] }
+            },
+            {
+              "source_name": { "some": "workstream_name_idx_btree" },
+              "accessor_name": { "some": "name" },
+              "algorithm": { "BTree": [1] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "workstream_name_key" },
+              "data": { "Unique": { "columns": [1] } }
+            },
+            {
+              "source_name": { "some": "workstream_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "workstream_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "taskEdge",
+          "product_type_ref": 6,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "taskEdge_id_idx_btree" },
+              "accessor_name": { "some": "id" },
+              "algorithm": { "BTree": [0] }
+            },
+            {
+              "source_name": { "some": "taskEdge_blockerTaskId_idx_btree" },
+              "accessor_name": { "some": "blockerTaskId" },
+              "algorithm": { "BTree": [1] }
+            },
+            {
+              "source_name": { "some": "taskEdge_blockedTaskId_idx_btree" },
+              "accessor_name": { "some": "blockedTaskId" },
+              "algorithm": { "BTree": [2] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "task_edge_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "task_edge_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "operator",
+          "product_type_ref": 0,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "operator_identity_idx_btree" },
+              "accessor_name": { "some": "identity" },
+              "algorithm": { "BTree": [0] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "operator_identity_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "taskNote",
+          "product_type_ref": 7,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "taskNote_id_idx_btree" },
+              "accessor_name": { "some": "id" },
+              "algorithm": { "BTree": [0] }
+            },
+            {
+              "source_name": { "some": "taskNote_taskId_idx_btree" },
+              "accessor_name": { "some": "taskId" },
+              "algorithm": { "BTree": [1] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "task_note_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "task_note_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "agent",
+          "product_type_ref": 9,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "agent_id_idx_btree" },
+              "accessor_name": { "some": "id" },
+              "algorithm": { "BTree": [0] }
+            },
+            {
+              "source_name": { "some": "agent_identity_idx_btree" },
+              "accessor_name": { "some": "identity" },
+              "algorithm": { "BTree": [1] }
+            },
+            {
+              "source_name": { "some": "agent_workstreamId_idx_btree" },
+              "accessor_name": { "some": "workstreamId" },
+              "algorithm": { "BTree": [2] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "agent_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            },
+            {
+              "source_name": { "some": "agent_identity_key" },
+              "data": { "Unique": { "columns": [1] } }
+            }
+          ],
+          "sequences": [
+            {
+              "source_name": { "some": "agent_id_seq" },
+              "column": 0,
+              "start": { "none": [] },
+              "min_value": { "none": [] },
+              "max_value": { "none": [] },
+              "increment": 1
+            }
+          ],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        },
+        {
+          "source_name": "session",
+          "product_type_ref": 13,
+          "primary_key": [0],
+          "indexes": [
+            {
+              "source_name": { "some": "session_connectionId_idx_btree" },
+              "accessor_name": { "some": "connectionId" },
+              "algorithm": { "BTree": [0] }
+            },
+            {
+              "source_name": { "some": "session_identity_idx_btree" },
+              "accessor_name": { "some": "identity" },
+              "algorithm": { "BTree": [1] }
+            }
+          ],
+          "constraints": [
+            {
+              "source_name": { "some": "session_connection_id_key" },
+              "data": { "Unique": { "columns": [0] } }
+            }
+          ],
+          "sequences": [],
+          "table_type": { "User": [] },
+          "table_access": { "Public": [] },
+          "default_values": [],
+          "is_event": false
+        }
+      ]
+    },
+    {
+      "Reducers": [
+        {
+          "source_name": "agentClose",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "name" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "reason" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "agentHeartbeat",
+          "params": { "elements": [] },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "agentRegister",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "identity" },
+                "algebraic_type": {
+                  "Product": {
+                    "elements": [
+                      {
+                        "name": { "some": "__identity__" },
+                        "algebraic_type": { "U256": [] }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "name" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "role" }, "algebraic_type": { "Ref": 10 } },
+              {
+                "name": { "some": "harness" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "model" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "host" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "zellij_session" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "jj_workspace" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "String": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": { "some": "workspace_path" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "String": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "agentReport",
+          "params": {
+            "elements": [
+              { "name": { "some": "state" }, "algebraic_type": { "Ref": 11 } },
+              {
+                "name": { "some": "reason" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "turn_started" },
+                "algebraic_type": { "Bool": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "agentSetPane",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "name" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "zellij_pane_id" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "checkStalls",
+          "params": {
+            "elements": [
+              { "name": { "some": "timer" }, "algebraic_type": { "Ref": 15 } }
+            ]
+          },
+          "visibility": { "Private": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "init",
+          "params": { "elements": [] },
+          "visibility": { "Private": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "onConnect",
+          "params": { "elements": [] },
+          "visibility": { "Private": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "onDisconnect",
+          "params": { "elements": [] },
+          "visibility": { "Private": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "operatorGrant",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "identity" },
+                "algebraic_type": {
+                  "Product": {
+                    "elements": [
+                      {
+                        "name": { "some": "__identity__" },
+                        "algebraic_type": { "U256": [] }
+                      }
+                    ]
+                  }
+                }
+              },
+              { "name": { "some": "name" }, "algebraic_type": { "String": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskAccept",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "note" }, "algebraic_type": { "String": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskAdd",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "title" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "brief" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "kind" }, "algebraic_type": { "Ref": 4 } },
+              { "name": { "some": "impact" }, "algebraic_type": { "U32": [] } },
+              {
+                "name": { "some": "effort_days" },
+                "algebraic_type": { "F64": [] }
+              },
+              {
+                "name": { "some": "blocked_by" },
+                "algebraic_type": { "Array": { "String": [] } }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskBlock",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "blocker" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "blocked" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskClaim",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "for_agent" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "String": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskClaimNext",
+          "params": { "elements": [] },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskClose",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "evidence" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "change_ids" },
+                "algebraic_type": { "Array": { "String": [] } }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskEdit",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "title" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "String": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": { "some": "brief" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "String": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": { "some": "impact" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "U32": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "name": { "some": "effort_days" },
+                "algebraic_type": {
+                  "Sum": {
+                    "variants": [
+                      {
+                        "name": { "some": "some" },
+                        "algebraic_type": { "F64": [] }
+                      },
+                      {
+                        "name": { "some": "none" },
+                        "algebraic_type": { "Product": { "elements": [] } }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskNoteAdd",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "body" }, "algebraic_type": { "String": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskReject",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "note" }, "algebraic_type": { "String": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskRelease",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "slug" }, "algebraic_type": { "String": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskResolve",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "slug" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "note" }, "algebraic_type": { "String": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "taskUnblock",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "blocker" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "blocked" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "workstreamCreate",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "name" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "goal" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "host" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "repo_path" },
+                "algebraic_type": { "String": [] }
+              },
+              {
+                "name": { "some": "bookmark" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "workstreamDone",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              },
+              { "name": { "some": "force" }, "algebraic_type": { "Bool": [] } }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "workstreamReopen",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        },
+        {
+          "source_name": "workstreamTeardown",
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream" },
+                "algebraic_type": { "String": [] }
+              }
+            ]
+          },
+          "visibility": { "ClientCallable": [] },
+          "ok_return_type": { "Product": { "elements": [] } },
+          "err_return_type": { "String": [] }
+        }
+      ]
+    },
+    {
+      "Views": [
+        {
+          "source_name": "readyTasks",
+          "index": 0,
+          "is_public": true,
+          "is_anonymous": true,
+          "params": {
+            "elements": [
+              {
+                "name": { "some": "workstream_id" },
+                "algebraic_type": { "U64": [] }
+              }
+            ]
+          },
+          "return_type": { "Array": { "Ref": 3 } }
+        }
+      ]
+    },
+    {
+      "Schedules": [
+        {
+          "source_name": { "some": "stall_check_sched" },
+          "table_name": "stall_check",
+          "schedule_at_col": 1,
+          "function_name": "check_stalls"
+        }
+      ]
+    },
+    {
+      "LifeCycleReducers": [
+        { "lifecycle_spec": { "Init": [] }, "function_name": "init" },
+        {
+          "lifecycle_spec": { "OnConnect": [] },
+          "function_name": "on_connect"
+        },
+        {
+          "lifecycle_spec": { "OnDisconnect": [] },
+          "function_name": "on_disconnect"
+        }
+      ]
+    },
+    {
+      "Submodules": [
+        {
+          "namespace": "issues",
+          "module": {
+            "sections": [
+              { "CaseConversionPolicy": { "None": [] } },
+              { "Environment": [] },
+              {
+                "Typespace": {
+                  "types": [
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "singleton" },
+                            "algebraic_type": { "Bool": [] }
+                          },
+                          {
+                            "name": { "some": "public_reporting" },
+                            "algebraic_type": { "Bool": [] }
+                          },
+                          {
+                            "name": { "some": "next_number" },
+                            "algebraic_type": { "U32": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "identity" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "login" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "role" },
+                            "algebraic_type": { "Ref": 2 }
+                          },
+                          {
+                            "name": { "some": "added_at" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": {
+                                      "some": "__timestamp_micros_since_unix_epoch__"
+                                    },
+                                    "algebraic_type": { "I64": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Sum": {
+                        "variants": [
+                          {
+                            "name": { "some": "reporter" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "maintainer" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "title" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "body" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "state" },
+                            "algebraic_type": { "Ref": 4 }
+                          },
+                          {
+                            "name": { "some": "state_reason" },
+                            "algebraic_type": {
+                              "Sum": {
+                                "variants": [
+                                  {
+                                    "name": { "some": "some" },
+                                    "algebraic_type": { "Ref": 5 }
+                                  },
+                                  {
+                                    "name": { "some": "none" },
+                                    "algebraic_type": {
+                                      "Product": { "elements": [] }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "author" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "created_at" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": {
+                                      "some": "__timestamp_micros_since_unix_epoch__"
+                                    },
+                                    "algebraic_type": { "I64": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "updated_at" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": {
+                                      "some": "__timestamp_micros_since_unix_epoch__"
+                                    },
+                                    "algebraic_type": { "I64": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "closed_at" },
+                            "algebraic_type": {
+                              "Sum": {
+                                "variants": [
+                                  {
+                                    "name": { "some": "some" },
+                                    "algebraic_type": {
+                                      "Product": {
+                                        "elements": [
+                                          {
+                                            "name": {
+                                              "some": "__timestamp_micros_since_unix_epoch__"
+                                            },
+                                            "algebraic_type": { "I64": [] }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "name": { "some": "none" },
+                                    "algebraic_type": {
+                                      "Product": { "elements": [] }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "closed_by" },
+                            "algebraic_type": {
+                              "Sum": {
+                                "variants": [
+                                  {
+                                    "name": { "some": "some" },
+                                    "algebraic_type": {
+                                      "Product": {
+                                        "elements": [
+                                          {
+                                            "name": { "some": "__identity__" },
+                                            "algebraic_type": { "U256": [] }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "name": { "some": "none" },
+                                    "algebraic_type": {
+                                      "Product": { "elements": [] }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Sum": {
+                        "variants": [
+                          {
+                            "name": { "some": "open" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "closed" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Sum": {
+                        "variants": [
+                          {
+                            "name": { "some": "completed" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "notPlanned" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "duplicate" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "issue_id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "author" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "body" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "created_at" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": {
+                                      "some": "__timestamp_micros_since_unix_epoch__"
+                                    },
+                                    "algebraic_type": { "I64": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "updated_at" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": {
+                                      "some": "__timestamp_micros_since_unix_epoch__"
+                                    },
+                                    "algebraic_type": { "I64": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "name" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "color" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "description" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "issue_id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "label_id" },
+                            "algebraic_type": { "U64": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "issue_id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "assignee" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "issue_id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "actor" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "kind" },
+                            "algebraic_type": { "Ref": 11 }
+                          },
+                          {
+                            "name": { "some": "detail" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "created_at" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": {
+                                      "some": "__timestamp_micros_since_unix_epoch__"
+                                    },
+                                    "algebraic_type": { "I64": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Sum": {
+                        "variants": [
+                          {
+                            "name": { "some": "closed" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "reopened" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "renamed" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "labeled" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "unlabeled" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "assigned" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          },
+                          {
+                            "name": { "some": "unassigned" },
+                            "algebraic_type": { "Product": { "elements": [] } }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "identity" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "identity" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "name": { "some": "login" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "role" },
+                            "algebraic_type": { "Ref": 2 }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "body" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "id" },
+                            "algebraic_type": { "U64": [] }
+                          },
+                          {
+                            "name": { "some": "body" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "assignee" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "reason" },
+                            "algebraic_type": { "Ref": 5 }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "title" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "body" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "label" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "label" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "title" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "body" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "labels" },
+                            "algebraic_type": { "Array": { "String": [] } }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "number" },
+                            "algebraic_type": { "U32": [] }
+                          },
+                          {
+                            "name": { "some": "assignee" },
+                            "algebraic_type": {
+                              "Product": {
+                                "elements": [
+                                  {
+                                    "name": { "some": "__identity__" },
+                                    "algebraic_type": { "U256": [] }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "name" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "color" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "description" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "name" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "name" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "new_name" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "color" },
+                            "algebraic_type": { "String": [] }
+                          },
+                          {
+                            "name": { "some": "description" },
+                            "algebraic_type": { "String": [] }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "Product": {
+                        "elements": [
+                          {
+                            "name": { "some": "public_reporting" },
+                            "algebraic_type": { "Bool": [] }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "Types": [
+                  {
+                    "source_name": { "scope": [], "source_name": "LabelEdit" },
+                    "ty": 27,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueClose" },
+                    "ty": 18,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "LabelCreate"
+                    },
+                    "ty": 25,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueOpen" },
+                    "ty": 22,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "Collaborator"
+                    },
+                    "ty": 1,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "Tracker" },
+                    "ty": 0,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "CollaboratorSet"
+                    },
+                    "ty": 13,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "Issue" },
+                    "ty": 3,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueUnassign"
+                    },
+                    "ty": 24,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueStateReason"
+                    },
+                    "ty": 5,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "Label" },
+                    "ty": 7,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueAssignee"
+                    },
+                    "ty": 9,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueEvent" },
+                    "ty": 10,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "CommentDelete"
+                    },
+                    "ty": 15,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "CommentEdit"
+                    },
+                    "ty": 16,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueReopen"
+                    },
+                    "ty": 23,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "CommentAdd" },
+                    "ty": 14,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueLabelAdd"
+                    },
+                    "ty": 20,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueComment"
+                    },
+                    "ty": 6,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueAssign"
+                    },
+                    "ty": 17,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "LabelDelete"
+                    },
+                    "ty": 26,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueLabel" },
+                    "ty": 8,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueEventKind"
+                    },
+                    "ty": 11,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueRole" },
+                    "ty": 2,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "IssueLabelRemove"
+                    },
+                    "ty": 21,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "CollaboratorRemove"
+                    },
+                    "ty": 12,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueState" },
+                    "ty": 4,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": { "scope": [], "source_name": "IssueEdit" },
+                    "ty": 19,
+                    "custom_ordering": true
+                  },
+                  {
+                    "source_name": {
+                      "scope": [],
+                      "source_name": "TrackerConfigure"
+                    },
+                    "ty": 28,
+                    "custom_ordering": true
+                  }
+                ]
+              },
+              {
+                "Tables": [
+                  {
+                    "source_name": "issueEvent",
+                    "product_type_ref": 10,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": {
+                          "some": "issueEvent_issueId_idx_btree"
+                        },
+                        "accessor_name": { "some": "issueId" },
+                        "algorithm": { "BTree": [1] }
+                      },
+                      {
+                        "source_name": { "some": "issueEvent_id_idx_btree" },
+                        "accessor_name": { "some": "id" },
+                        "algorithm": { "BTree": [0] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "issue_event_id_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [
+                      {
+                        "source_name": { "some": "issue_event_id_seq" },
+                        "column": 0,
+                        "start": { "none": [] },
+                        "min_value": { "none": [] },
+                        "max_value": { "none": [] },
+                        "increment": 1
+                      }
+                    ],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "issue",
+                    "product_type_ref": 3,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": { "some": "issue_number_idx_btree" },
+                        "accessor_name": { "some": "number" },
+                        "algorithm": { "BTree": [1] }
+                      },
+                      {
+                        "source_name": { "some": "issue_id_idx_btree" },
+                        "accessor_name": { "some": "id" },
+                        "algorithm": { "BTree": [0] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "issue_number_key" },
+                        "data": { "Unique": { "columns": [1] } }
+                      },
+                      {
+                        "source_name": { "some": "issue_id_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [
+                      {
+                        "source_name": { "some": "issue_id_seq" },
+                        "column": 0,
+                        "start": { "none": [] },
+                        "min_value": { "none": [] },
+                        "max_value": { "none": [] },
+                        "increment": 1
+                      }
+                    ],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "issueLabel",
+                    "product_type_ref": 8,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": { "some": "issueLabel_id_idx_btree" },
+                        "accessor_name": { "some": "id" },
+                        "algorithm": { "BTree": [0] }
+                      },
+                      {
+                        "source_name": {
+                          "some": "issueLabel_issueId_idx_btree"
+                        },
+                        "accessor_name": { "some": "issueId" },
+                        "algorithm": { "BTree": [1] }
+                      },
+                      {
+                        "source_name": {
+                          "some": "issueLabel_labelId_idx_btree"
+                        },
+                        "accessor_name": { "some": "labelId" },
+                        "algorithm": { "BTree": [2] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "issue_label_id_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [
+                      {
+                        "source_name": { "some": "issue_label_id_seq" },
+                        "column": 0,
+                        "start": { "none": [] },
+                        "min_value": { "none": [] },
+                        "max_value": { "none": [] },
+                        "increment": 1
+                      }
+                    ],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "tracker",
+                    "product_type_ref": 0,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": {
+                          "some": "tracker_singleton_idx_btree"
+                        },
+                        "accessor_name": { "some": "singleton" },
+                        "algorithm": { "BTree": [0] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "tracker_singleton_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "collaborator",
+                    "product_type_ref": 1,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": {
+                          "some": "collaborator_identity_idx_btree"
+                        },
+                        "accessor_name": { "some": "identity" },
+                        "algorithm": { "BTree": [0] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "collaborator_identity_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "label",
+                    "product_type_ref": 7,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": { "some": "label_name_idx_btree" },
+                        "accessor_name": { "some": "name" },
+                        "algorithm": { "BTree": [1] }
+                      },
+                      {
+                        "source_name": { "some": "label_id_idx_btree" },
+                        "accessor_name": { "some": "id" },
+                        "algorithm": { "BTree": [0] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "label_id_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      },
+                      {
+                        "source_name": { "some": "label_name_key" },
+                        "data": { "Unique": { "columns": [1] } }
+                      }
+                    ],
+                    "sequences": [
+                      {
+                        "source_name": { "some": "label_id_seq" },
+                        "column": 0,
+                        "start": { "none": [] },
+                        "min_value": { "none": [] },
+                        "max_value": { "none": [] },
+                        "increment": 1
+                      }
+                    ],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "issueComment",
+                    "product_type_ref": 6,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": {
+                          "some": "issueComment_issueId_idx_btree"
+                        },
+                        "accessor_name": { "some": "issueId" },
+                        "algorithm": { "BTree": [1] }
+                      },
+                      {
+                        "source_name": { "some": "issueComment_id_idx_btree" },
+                        "accessor_name": { "some": "id" },
+                        "algorithm": { "BTree": [0] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "issue_comment_id_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [
+                      {
+                        "source_name": { "some": "issue_comment_id_seq" },
+                        "column": 0,
+                        "start": { "none": [] },
+                        "min_value": { "none": [] },
+                        "max_value": { "none": [] },
+                        "increment": 1
+                      }
+                    ],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  },
+                  {
+                    "source_name": "issueAssignee",
+                    "product_type_ref": 9,
+                    "primary_key": [0],
+                    "indexes": [
+                      {
+                        "source_name": {
+                          "some": "issueAssignee_assignee_idx_btree"
+                        },
+                        "accessor_name": { "some": "assignee" },
+                        "algorithm": { "BTree": [2] }
+                      },
+                      {
+                        "source_name": { "some": "issueAssignee_id_idx_btree" },
+                        "accessor_name": { "some": "id" },
+                        "algorithm": { "BTree": [0] }
+                      },
+                      {
+                        "source_name": {
+                          "some": "issueAssignee_issueId_idx_btree"
+                        },
+                        "accessor_name": { "some": "issueId" },
+                        "algorithm": { "BTree": [1] }
+                      }
+                    ],
+                    "constraints": [
+                      {
+                        "source_name": { "some": "issue_assignee_id_key" },
+                        "data": { "Unique": { "columns": [0] } }
+                      }
+                    ],
+                    "sequences": [
+                      {
+                        "source_name": { "some": "issue_assignee_id_seq" },
+                        "column": 0,
+                        "start": { "none": [] },
+                        "min_value": { "none": [] },
+                        "max_value": { "none": [] },
+                        "increment": 1
+                      }
+                    ],
+                    "table_type": { "User": [] },
+                    "table_access": { "Public": [] },
+                    "default_values": [],
+                    "is_event": false
+                  }
+                ]
+              },
+              {
+                "Reducers": [
+                  {
+                    "source_name": "collaboratorRemove",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "identity" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": { "some": "__identity__" },
+                                  "algebraic_type": { "U256": [] }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "collaboratorSet",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "identity" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": { "some": "__identity__" },
+                                  "algebraic_type": { "U256": [] }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "name": { "some": "login" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "role" },
+                          "algebraic_type": { "Ref": 2 }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "commentAdd",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "body" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "commentDelete",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "id" },
+                          "algebraic_type": { "U64": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "commentEdit",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "id" },
+                          "algebraic_type": { "U64": [] }
+                        },
+                        {
+                          "name": { "some": "body" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueAssign",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "assignee" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": { "some": "__identity__" },
+                                  "algebraic_type": { "U256": [] }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueClose",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "reason" },
+                          "algebraic_type": { "Ref": 5 }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueEdit",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "title" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "body" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueLabelAdd",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "label" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueLabelRemove",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "label" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueOpen",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "title" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "body" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "labels" },
+                          "algebraic_type": { "Array": { "String": [] } }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueReopen",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "issueUnassign",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "number" },
+                          "algebraic_type": { "U32": [] }
+                        },
+                        {
+                          "name": { "some": "assignee" },
+                          "algebraic_type": {
+                            "Product": {
+                              "elements": [
+                                {
+                                  "name": { "some": "__identity__" },
+                                  "algebraic_type": { "U256": [] }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "labelCreate",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "name" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "color" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "description" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "labelDelete",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "name" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "labelEdit",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "name" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "new_name" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "color" },
+                          "algebraic_type": { "String": [] }
+                        },
+                        {
+                          "name": { "some": "description" },
+                          "algebraic_type": { "String": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  },
+                  {
+                    "source_name": "trackerConfigure",
+                    "params": {
+                      "elements": [
+                        {
+                          "name": { "some": "public_reporting" },
+                          "algebraic_type": { "Bool": [] }
+                        }
+                      ]
+                    },
+                    "visibility": { "ClientCallable": [] },
+                    "ok_return_type": { "Product": { "elements": [] } },
+                    "err_return_type": { "String": [] }
+                  }
+                ]
+              },
+              {
+                "ExplicitNames": {
+                  "entries": [
+                    {
+                      "Table": {
+                        "source_name": "issueEvent",
+                        "canonical_name": "issue_event"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "issue",
+                        "canonical_name": "issue"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "issueLabel",
+                        "canonical_name": "issue_label"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "tracker",
+                        "canonical_name": "tracker"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "collaborator",
+                        "canonical_name": "collaborator"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "label",
+                        "canonical_name": "label"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "issueComment",
+                        "canonical_name": "issue_comment"
+                      }
+                    },
+                    {
+                      "Table": {
+                        "source_name": "issueAssignee",
+                        "canonical_name": "issue_assignee"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "collaboratorRemove",
+                        "canonical_name": "collaborator_remove"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "collaboratorSet",
+                        "canonical_name": "collaborator_set"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "commentAdd",
+                        "canonical_name": "comment_add"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "commentDelete",
+                        "canonical_name": "comment_delete"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "commentEdit",
+                        "canonical_name": "comment_edit"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueAssign",
+                        "canonical_name": "issue_assign"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueClose",
+                        "canonical_name": "issue_close"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueEdit",
+                        "canonical_name": "issue_edit"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueLabelAdd",
+                        "canonical_name": "issue_label_add"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueLabelRemove",
+                        "canonical_name": "issue_label_remove"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueOpen",
+                        "canonical_name": "issue_open"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueReopen",
+                        "canonical_name": "issue_reopen"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "issueUnassign",
+                        "canonical_name": "issue_unassign"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "labelCreate",
+                        "canonical_name": "label_create"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "labelDelete",
+                        "canonical_name": "label_delete"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "labelEdit",
+                        "canonical_name": "label_edit"
+                      }
+                    },
+                    {
+                      "Function": {
+                        "source_name": "trackerConfigure",
+                        "canonical_name": "tracker_configure"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "ExplicitNames": {
+        "entries": [
+          {
+            "Table": { "source_name": "history", "canonical_name": "history" }
+          },
+          {
+            "Table": {
+              "source_name": "stallCheck",
+              "canonical_name": "stall_check"
+            }
+          },
+          {
+            "Table": {
+              "source_name": "agentPulse",
+              "canonical_name": "agent_pulse"
+            }
+          },
+          { "Table": { "source_name": "task", "canonical_name": "task" } },
+          {
+            "Table": {
+              "source_name": "workstream",
+              "canonical_name": "workstream"
+            }
+          },
+          {
+            "Table": {
+              "source_name": "taskEdge",
+              "canonical_name": "task_edge"
+            }
+          },
+          {
+            "Table": { "source_name": "operator", "canonical_name": "operator" }
+          },
+          {
+            "Table": {
+              "source_name": "taskNote",
+              "canonical_name": "task_note"
+            }
+          },
+          { "Table": { "source_name": "agent", "canonical_name": "agent" } },
+          {
+            "Table": { "source_name": "session", "canonical_name": "session" }
+          },
+          {
+            "Function": {
+              "source_name": "agentClose",
+              "canonical_name": "agent_close"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "agentHeartbeat",
+              "canonical_name": "agent_heartbeat"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "agentRegister",
+              "canonical_name": "agent_register"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "agentReport",
+              "canonical_name": "agent_report"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "agentSetPane",
+              "canonical_name": "agent_set_pane"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "checkStalls",
+              "canonical_name": "check_stalls"
+            }
+          },
+          { "Function": { "source_name": "init", "canonical_name": "init" } },
+          {
+            "Function": {
+              "source_name": "onConnect",
+              "canonical_name": "on_connect"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "onDisconnect",
+              "canonical_name": "on_disconnect"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "operatorGrant",
+              "canonical_name": "operator_grant"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskAccept",
+              "canonical_name": "task_accept"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskAdd",
+              "canonical_name": "task_add"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskBlock",
+              "canonical_name": "task_block"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskClaim",
+              "canonical_name": "task_claim"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskClaimNext",
+              "canonical_name": "task_claim_next"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskClose",
+              "canonical_name": "task_close"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskEdit",
+              "canonical_name": "task_edit"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskNoteAdd",
+              "canonical_name": "task_note_add"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskReject",
+              "canonical_name": "task_reject"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskRelease",
+              "canonical_name": "task_release"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskResolve",
+              "canonical_name": "task_resolve"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "taskUnblock",
+              "canonical_name": "task_unblock"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "workstreamCreate",
+              "canonical_name": "workstream_create"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "workstreamDone",
+              "canonical_name": "workstream_done"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "workstreamReopen",
+              "canonical_name": "workstream_reopen"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "workstreamTeardown",
+              "canonical_name": "workstream_teardown"
+            }
+          },
+          {
+            "Function": {
+              "source_name": "readyTasks",
+              "canonical_name": "ready_tasks"
+            }
+          },
+          {
+            "Namespace": { "source_name": "issues", "canonical_name": "issues" }
+          }
+        ]
+      }
+    }
+  ]
+}

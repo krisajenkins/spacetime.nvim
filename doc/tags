@@ -65,6 +65,7 @@ spacetime-schema-names	spacetime.txt	/*spacetime-schema-names*
 spacetime-schema-view	spacetime.txt	/*spacetime-schema-view*
 spacetime-sidebar-glyphs	spacetime.txt	/*spacetime-sidebar-glyphs*
 spacetime-sidebar-paused	spacetime.txt	/*spacetime-sidebar-paused*
+spacetime-submodules	spacetime.txt	/*spacetime-submodules*
 spacetime.config	spacetime.txt	/*spacetime.config*
 spacetime.setup()	spacetime.txt	/*spacetime.setup()*
 spacetime.txt	spacetime.txt	/*spacetime.txt*

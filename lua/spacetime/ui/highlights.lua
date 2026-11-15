@@ -21,6 +21,7 @@ M.links = {
 	SpacetimeTable = "Normal", -- user tables
 	SpacetimeView = "Type", -- views
 	SpacetimeSystemTable = "Comment", -- st_* system tables
+	SpacetimeNamespace = "Directory", -- submodule namespace groups
 	SpacetimeNull = "Comment", -- NULL cells
 	SpacetimePrimaryKey = "Identifier", -- primary-key columns
 	SpacetimeSpecial = "Special", -- identity / connection-id / timestamp newtypes

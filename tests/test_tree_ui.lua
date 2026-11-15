@@ -519,6 +519,37 @@ T["expanding a database fetches its schema and renders it grouped"] = function()
 	expect.equality(#child.lua_get([[NOTIFIED]]), 0)
 end
 
+T["a submodule's namespace folds with <CR>, and y yanks its tables qualified"] = function()
+	serve_schema(read("schema_v10_submodules.json"))
+	child.lua([[ vim.cmd('Spacetime') ]])
+	child.type_keys("<CR>")
+
+	-- The database line, the module's ten tables and one view, then the group.
+	local lines = sidebar_lines()
+	expect.equality(lines[13], "    ▾ issues")
+	expect.equality(lines[14], "        📋🌎 collaborator")
+	expect.equality(lines[21], "        📋🌎 tracker")
+	expect.equality(lines[22], "▸ spacetutorial")
+
+	-- `y` on an entry inside the group gives the name SQL takes, not the label.
+	child.type_keys("14G", "y")
+	expect.equality(child.lua_get([[vim.fn.getreg('"')]]), "issues.collaborator")
+
+	child.type_keys("13G", "<CR>")
+	lines = sidebar_lines()
+	expect.equality(lines[13], "    ▸ issues")
+	expect.equality(lines[14], "▸ spacetutorial")
+	expect.equality(sidebar_cursor(), 13)
+
+	-- The fold is the sidebar's state, not the render's: it survives a repaint,
+	-- and a second <CR> opens it again.
+	child.lua([[ S.render() ]])
+	expect.equality(sidebar_lines()[13], "    ▸ issues")
+	child.type_keys("<CR>")
+	expect.equality(sidebar_lines()[14], "        📋🌎 collaborator")
+	expect.equality(schema_requests(), 1)
+end
+
 T["expanding the same database twice issues one request"] = function()
 	serve_schema(read("schema_v10.json"))
 	child.lua([[ vim.cmd('Spacetime') ]])

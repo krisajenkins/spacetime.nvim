@@ -24,8 +24,9 @@
 --    would put every database name four columns left of where it is and every
 --    table name eleven.
 -- 3. **The module holds no state.** Expansion is passed in per database as
---    `expanded`, and the caller supplies the database order. Two calls with the
---    same model produce the same render.
+--    `expanded` (and per submodule as `collapsed_namespaces`), and the caller
+--    supplies the database order. Two calls with the same model produce the
+--    same render.
 --
 -- No truncation is done: the sidebar window clips, and a name cut to fit would
 -- be a name the user cannot search for.
@@ -39,6 +40,7 @@
 ---@field error? string Message to render when `status == "error"`.
 ---@field schema? SpacetimeSchema From `lib/schema.lua`; present once loaded.
 ---@field identity? string Opaque; reachable from a node via `node.db.identity`.
+---@field collapsed_namespaces? table<string,boolean> Submodule groups the user has folded. Default: none.
 
 ---@class SpacetimeTreeModel
 ---@field databases? SpacetimeTreeDatabase[] In the order given — the caller sorts.
@@ -48,12 +50,15 @@
 
 ---What one rendered line means. `kind` says which of the optional fields are set.
 ---@class SpacetimeTreeNode
----@field kind "database"|"table"|"view"|"system_table"|"message"
+---@field kind "database"|"namespace"|"table"|"view"|"system_table"|"message"
 ---@field line integer 1-based index into `lines`, so a node round-trips both ways.
 ---@field label string The rendered text, marker, indent and access icon excluded.
 ---@field database? string `db.name`; set on every node inside a database, `nil` on top-level messages.
 ---@field db? SpacetimeTreeDatabase The input entry itself, by reference.
----@field name? string Display name of a table or view (`entry.name`).
+---@field name? string Display name of a table or view (`entry.name`), qualified for a submodule's
+---(`"issues.issueEvent"`) even where `label` is not; on a namespace node, the namespace.
+---@field namespace? string The submodule a namespace node, or an entry inside one, belongs to.
+---@field expanded? boolean On a namespace node: whether its entries are rendered.
 ---@field canonical? string SQL name of a table or view (`entry.canonical`) — what to query.
 ---@field entry? SpacetimeSchemaTable|SpacetimeSchemaView The schema entry, by reference.
 ---@field message? string Set when `kind == "message"`.
@@ -235,56 +240,132 @@ function M.build_lines(model)
 		end
 	end
 
-	---The children of a loaded database, in the order the sidebar groups them:
-	---user tables, then views, then the `st_*` system tables. Each group keeps
-	---`lib/schema.lua`'s canonical sort, so the order within a group is stable
-	---across both wire versions.
-	---@param db SpacetimeTreeDatabase
+	---Classify a schema's entries into the sidebar's three kinds, in display
+	---order: user tables, then views, then system tables. Each kind keeps
+	---`lib/schema.lua`'s canonical sort, so the order is stable across both wire
+	---versions.
 	---@param schema SpacetimeSchema
-	local function children(db, schema)
+	---@param namespace string|nil Keep only the entries of this submodule; `nil` keeps the top level.
+	---@return { kind: string, hl: string, entry: table }[]
+	local function classify(schema, namespace)
 		local group = {} ---@type { kind: string, hl: string, entry: table }[]
+		local function add(kind, hl, entry)
+			if entry.namespace == namespace then
+				group[#group + 1] = { kind = kind, hl = hl, entry = entry }
+			end
+		end
 		for _, entry in ipairs(list(schema.tables)) do
 			if not entry.is_system then
-				group[#group + 1] = { kind = "table", hl = "SpacetimeTable", entry = entry }
+				add("table", "SpacetimeTable", entry)
 			end
 		end
 		for _, entry in ipairs(list(schema.views)) do
-			group[#group + 1] = { kind = "view", hl = "SpacetimeView", entry = entry }
+			add("view", "SpacetimeView", entry)
 		end
 		for _, entry in ipairs(list(schema.tables)) do
 			if entry.is_system then
-				group[#group + 1] = { kind = "system_table", hl = "SpacetimeSystemTable", entry = entry }
+				add("system_table", "SpacetimeSystemTable", entry)
 			end
 		end
+		return group
+	end
 
-		if #group == 0 then
+	---Emit one table or view line.
+	---@param db SpacetimeTreeDatabase
+	---@param item { kind: string, hl: string, entry: table }
+	---@param base string The indent this line sits at.
+	local function entry_line(db, item, base)
+		local entry = item.entry
+		-- Display the source spelling the developer wrote; carry the canonical
+		-- name on the node, because that is what the SQL layer queries.
+		local label = one_line(entry.name, one_line(entry.canonical, ""))
+		-- Inside its group a submodule's entry drops the `namespace.` prefix the
+		-- group header already says; `node.name` keeps it, for the yank and the
+		-- content title.
+		if type(entry.namespace) == "string" and label:sub(1, #entry.namespace + 1) == entry.namespace .. "." then
+			label = label:sub(#entry.namespace + 2)
+		end
+		-- The icons are decoration, not part of the name: they are prefixed onto
+		-- the line but kept out of `label` and out of the highlighted span, so `y`
+		-- still yanks something you can paste into SQL. `none` supplies neither,
+		-- and the pair is emitted together or not at all, so the label column can
+		-- never end up half-indented.
+		local access = is_public(item.kind, entry) and "public" or "private"
+		local prefix = (icons.kind[item.kind] or "") .. (icons.access[access] or "")
+		local indent = prefix ~= "" and (base .. prefix .. " ") or base
+		local index = emit(indent .. label, {
+			kind = item.kind,
+			label = label,
+			database = type(db.name) == "string" and db.name or nil,
+			db = db,
+			name = entry.name,
+			canonical = entry.canonical,
+			namespace = entry.namespace,
+			entry = entry,
+		})
+		span(index, #indent, #indent + #label, item.hl)
+	end
+
+	---The children of a loaded database: its own tables and views, then one
+	---foldable group per submodule namespace, then the `st_*` system tables.
+	---
+	---The groups sit between the two because a submodule is the module's own
+	---code, like its tables, while the system tables are SpacetimeDB's.
+	---@param db SpacetimeTreeDatabase
+	---@param schema SpacetimeSchema
+	local function children(db, schema)
+		local top = classify(schema, nil)
+
+		local seen, namespaces = {}, {} ---@type table<string,boolean>, string[]
+		for _, entries in ipairs({ list(schema.tables), list(schema.views) }) do
+			for _, entry in ipairs(entries) do
+				local namespace = entry.namespace
+				if type(namespace) == "string" and not seen[namespace] then
+					seen[namespace] = true
+					namespaces[#namespaces + 1] = namespace
+				end
+			end
+		end
+		table.sort(namespaces)
+
+		if #top == 0 and #namespaces == 0 then
 			message(M.INDENT, NO_TABLES, nil, db)
 			return
 		end
 
-		for _, item in ipairs(group) do
-			local entry = item.entry
-			-- Display the source spelling the developer wrote; carry the canonical
-			-- name on the node, because that is what the SQL layer queries.
-			local label = one_line(entry.name, one_line(entry.canonical, ""))
-			-- The icons are decoration, not part of the name: they are prefixed onto
-			-- the line but kept out of `label` and out of the highlighted span, so `y`
-			-- still yanks something you can paste into SQL. `none` supplies neither,
-			-- and the pair is emitted together or not at all, so the label column can
-			-- never end up half-indented.
-			local access = is_public(item.kind, entry) and "public" or "private"
-			local prefix = (icons.kind[item.kind] or "") .. (icons.access[access] or "")
-			local indent = prefix ~= "" and (M.INDENT .. prefix .. " ") or M.INDENT
+		for _, item in ipairs(top) do
+			if item.kind ~= "system_table" then
+				entry_line(db, item, M.INDENT)
+			end
+		end
+
+		local collapsed = list(db.collapsed_namespaces)
+		for _, namespace in ipairs(namespaces) do
+			local open = collapsed[namespace] ~= true
+			local marker = open and M.MARKERS.expanded or M.MARKERS.collapsed
+			local label = one_line(namespace, "")
+			local indent = M.INDENT .. marker .. " "
 			local index = emit(indent .. label, {
-				kind = item.kind,
+				kind = "namespace",
 				label = label,
 				database = type(db.name) == "string" and db.name or nil,
 				db = db,
-				name = entry.name,
-				canonical = entry.canonical,
-				entry = entry,
+				name = namespace,
+				namespace = namespace,
+				expanded = open,
 			})
-			span(index, #indent, #indent + #label, item.hl)
+			span(index, #indent, #indent + #label, "SpacetimeNamespace")
+			if open then
+				for _, item in ipairs(classify(schema, namespace)) do
+					entry_line(db, item, M.INDENT .. M.INDENT)
+				end
+			end
+		end
+
+		for _, item in ipairs(top) do
+			if item.kind == "system_table" then
+				entry_line(db, item, M.INDENT)
+			end
 		end
 	end
 

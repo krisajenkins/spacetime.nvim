@@ -343,6 +343,12 @@ end
 ---displaces it — the same ordering, for the same reason, as point 1 of
 ---`ui/sidebar.lua`'s header.
 ---
+---A submodule's table has a dot of its own (`issues.label`), which makes one
+---dot ambiguous. A database name cannot contain a dot, so `crew.issues.label`
+---is never in doubt; a bare `issues.label` is read as a table of the configured
+---database when that database's cached schema has a table of that name, and as
+---`db.table` otherwise.
+---
 ---Every failure is reported here and answers `nil`, so a caller has one thing to
 ---check and the two commands that take a table cannot word the same complaint
 ---two different ways.
@@ -369,7 +375,18 @@ local function table_target(arg, command)
 		return nil, nil, nil
 	end
 
-	database = database or connection.database
+	local configured = connection.database
+	if
+		database ~= nil
+		and not table_name:find(".", 1, true)
+		and type(configured) == "string"
+		and configured ~= ""
+		and cached_entry(configured, arg) ~= nil
+	then
+		database, table_name = nil, arg
+	end
+
+	database = database or configured
 	if type(database) ~= "string" or database == "" then
 		logger.warn(("no database is configured here: write it as db.%s"):format(table_name))
 		return nil, nil, nil

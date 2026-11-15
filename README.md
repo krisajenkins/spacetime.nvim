@@ -87,6 +87,13 @@ The sidebar then lists the databases belonging to your identity. From there:
   tables, then its views, then SpacetimeDB's own `st_*` system tables. Each one
   is prefixed with what it is (📋 table, 👓 view, 🔧 system table) and then with
   🔒 or 🌎 for private or public.
+- A module that includes submodules gets one group per namespace, between its
+  own tables and views and the system tables. `issues.label` is listed as
+  `label` under an `issues` group, and `<CR>` on the group folds it. Everything
+  else uses the qualified name: `y` yanks `issues.label`, and the query is
+  `SELECT * FROM "issues.label"`. The module's reducers and procedures are named
+  the same way, `issues.labelCreate`. Submodules exist only in schema v10, so a
+  server that only speaks v9 doesn't show them.
 - `<CR>` on a table or view runs `SELECT * FROM "table" LIMIT 100` and renders
   the answer in the content window as a grid.
 - `s` on a table or view shows its schema there instead; `F` lists the reducers
@@ -112,7 +119,7 @@ it:
 
 | Glyph   | Means                                                        |
 | ------- | ------------------------------------------------------------ |
-| `▸` `▾` | A database, collapsed or expanded                            |
+| `▸` `▾` | A database or a submodule group, collapsed or expanded       |
 | 📋      | A table                                                      |
 | 👓      | A view                                                       |
 | 🔧      | One of SpacetimeDB's own `st_*` system tables                |
@@ -162,6 +169,12 @@ Where a command takes `[db.]tbl`, the database may be left off
 to — usually your project's `spacetime.json`. With neither, the command says so
 and does nothing. Either spelling of the table works, the source one
 (`ledgerEntry`) or the SQL one (`ledger_entry`).
+
+A submodule's table carries its namespace, so `crew.issues.label` names the
+database as well. Database names can't contain dots, so that form is never
+ambiguous. A bare `issues.label` means the configured database's table if
+that database's cached schema has one by that name, and `issues` the database
+otherwise.
 
 ### Completion
 
@@ -626,7 +639,7 @@ Every group is defined as a `default` link, so a colourscheme that defines one
 itself wins, and you can re-link any of them without patching the plugin:
 
 `SpacetimeHeader`, `SpacetimeDatabase`, `SpacetimeTable`, `SpacetimeView`,
-`SpacetimeSystemTable`, `SpacetimeNull`, `SpacetimePrimaryKey`,
+`SpacetimeSystemTable`, `SpacetimeNamespace`, `SpacetimeNull`, `SpacetimePrimaryKey`,
 `SpacetimeSpecial`, `SpacetimeTruncated`, `SpacetimeError`, `SpacetimePaused`,
 and one per log level: `SpacetimeLogPanic`, `SpacetimeLogError`,
 `SpacetimeLogWarn`, `SpacetimeLogInfo`, `SpacetimeLogDebug`,

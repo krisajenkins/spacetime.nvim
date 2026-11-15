@@ -423,4 +423,217 @@ T["system tables come from a constant, not the schema"] = function()
 	end
 end
 
+--------------------------------------------------------------------------------
+-- Submodules
+--
+-- `schema_v10_submodules.json` is the `crew` module: ten tables of its own and
+-- an `issues` submodule with eight more, each with its own typespace. The
+-- submodule's refs start again at 0, so a ref merged without rebasing would
+-- resolve to one of the *parent's* types and still render as something — which
+-- is why these cases assert type names, not just that columns exist.
+--------------------------------------------------------------------------------
+
+local submodules_cache = nil
+
+---@return SpacetimeSchema
+local function submodules()
+	if submodules_cache == nil then
+		submodules_cache = schema.parse(json.decode(read("schema_v10_submodules.json")))
+	end
+	return submodules_cache
+end
+
+---The rendered type of each column, by column name.
+---@param model_ SpacetimeSchema
+---@param entry SpacetimeSchemaTable
+---@return table<string,string>
+local function column_types(model_, entry)
+	local value = require("spacetime.lib.value")
+	local out = {}
+	for _, column in ipairs(entry.columns) do
+		out[column.name] = value.label(column.type, model_)
+	end
+	return out
+end
+
+T["a submodule's tables are folded in, qualified by their namespace"] = function()
+	local m = submodules()
+	expect.equality(#m.tables, 18)
+
+	local names = {}
+	for _, entry in ipairs(m.tables) do
+		if entry.namespace == "issues" then
+			names[#names + 1] = entry.canonical
+		end
+	end
+	expect.equality(names, {
+		"issues.collaborator",
+		"issues.issue",
+		"issues.issue_assignee",
+		"issues.issue_comment",
+		"issues.issue_event",
+		"issues.issue_label",
+		"issues.label",
+		"issues.tracker",
+	})
+
+	local event = schema.table_by_name(m, "issues.issue_event")
+	expect.equality(event.name, "issues.issueEvent")
+	expect.equality(event.access, "Public")
+	expect.equality(event.is_system, false)
+	expect.equality(event.primary_key, { 0 })
+	expect.equality(schema.table_by_name(m, "issues.issueEvent") == event, true)
+
+	-- The top level is untouched.
+	expect.equality(schema.table_by_name(m, "agent").namespace, nil)
+	expect.equality(schema.table_by_name(m, "issue_event"), nil)
+end
+
+T["a submodule's column types resolve through its own typespace"] = function()
+	local m = submodules()
+	local issue = column_types(m, schema.table_by_name(m, "issues.issue"))
+	expect.equality(issue.state, "IssueState")
+	expect.equality(issue.state_reason, "Option<IssueStateReason>")
+	expect.equality(issue.author, "Identity")
+	expect.equality(issue.closed_at, "Option<Timestamp>")
+	expect.equality(column_types(m, schema.table_by_name(m, "issues.collaborator")).role, "IssueRole")
+	expect.equality(column_types(m, schema.table_by_name(m, "issues.issue_event")).kind, "IssueEventKind")
+
+	-- And the parent's own refs still land on the parent's own types.
+	local agent = column_types(m, schema.table_by_name(m, "agent"))
+	expect.equality(agent.role, "AgentRole")
+	expect.equality(agent.state, "AgentState")
+end
+
+T["a submodule's reducers are qualified like its tables"] = function()
+	local m = submodules()
+	local open
+	local count = 0
+	for _, entry in ipairs(m.reducers) do
+		if entry.namespace == "issues" then
+			count = count + 1
+			if entry.name == "issues.issueOpen" then
+				open = entry
+			end
+		end
+	end
+	expect.equality(count, 17)
+	expect.no_equality(open, nil)
+	-- What `POST …/call/{name}` takes: the namespace plus the canonical name.
+	expect.equality(open.canonical, "issues.issue_open")
+	expect.equality(m.names.functions.to_canonical["issues.issueOpen"], "issues.issue_open")
+	expect.equality(m.names.tables.to_source["issues.issue_event"], "issues.issueEvent")
+end
+
+---A minimal v10 module, sections given as `{Tag = payload}` pairs.
+---@param sections table[]
+---@return table
+local function module_of(sections)
+	return { sections = sections }
+end
+
+---One product type with a single column of the given type.
+local function product(name, ty)
+	return { Product = { elements = { { name = { some = name }, algebraic_type = ty } } } }
+end
+
+---A raw v10 table.
+local function raw_table(name, ref)
+	return {
+		source_name = name,
+		product_type_ref = ref,
+		primary_key = { 0 },
+		indexes = {},
+		constraints = {},
+		sequences = {},
+		table_type = { User = {} },
+		table_access = { Public = {} },
+	}
+end
+
+T["submodules nest, and every level of ref is rebased"] = function()
+	local inner = module_of({
+		{ Typespace = { types = { { Sum = { variants = {} } }, product("kind", { Ref = 0 }) } } },
+		{ Types = { { source_name = { scope = {}, source_name = "Kind" }, ty = 0, custom_ordering = false } } },
+		{ Tables = { raw_table("thing", 1) } },
+	})
+	local outer = module_of({
+		{ Typespace = { types = { product("n", { U8 = {} }) } } },
+		{ Tables = { raw_table("own", 0) } },
+		{ Submodules = { { namespace = "inner", module = inner } } },
+	})
+	local root = schema.parse(module_of({
+		{ Typespace = { types = { product("x", { U32 = {} }), product("y", { String = {} }) } } },
+		{ Tables = { raw_table("top", 0) } },
+		{ Submodules = { { namespace = "outer", module = outer } } },
+	}))
+
+	expect.equality(#root.typespace, 5)
+	local thing = schema.table_by_name(root, "outer.inner.thing")
+	expect.no_equality(thing, nil)
+	expect.equality(thing.namespace, "outer.inner")
+	expect.equality(require("spacetime.lib.value").label(thing.columns[1].type, root), "Kind")
+	expect.equality(root.types[#root.types].scope, { "outer", "inner" })
+
+	local own = schema.table_by_name(root, "outer.own")
+	expect.equality(own.namespace, "outer")
+	expect.equality(own.columns[1].name, "n")
+	expect.equality(schema.table_by_name(root, "top").columns[1].name, "x")
+end
+
+T["a submodule keeps its schedules and lifecycle to itself"] = function()
+	local sub = module_of({
+		{ Typespace = { types = { product("scheduled_id", { U64 = {} }) } } },
+		{ Tables = { raw_table("st_table", 0), raw_table("tick", 0) } },
+		{
+			Reducers = {
+				{ source_name = "init", params = { elements = {} } },
+				{ source_name = "onTick", params = { elements = {} } },
+			},
+		},
+		{ ExplicitNames = { entries = { { Function = { source_name = "onTick", canonical_name = "on_tick" } } } } },
+		{ Schedules = { { table_name = "tick", function_name = "on_tick", schedule_at_col = 0 } } },
+		{ LifeCycleReducers = { { lifecycle_spec = { Init = {} }, function_name = "init" } } },
+	})
+	local root = schema.parse(module_of({
+		{ Typespace = { types = {} } },
+		{ Submodules = { { namespace = "sub", module = sub } } },
+	}))
+
+	-- The parent declared no `Init`, so the submodule's must not stand in for it.
+	expect.equality(root.lifecycle, {})
+	local init = by_name(root.reducers, "sub.init")
+	expect.equality(init.lifecycle, "Init")
+
+	local tick = schema.table_by_name(root, "sub.tick")
+	expect.equality(tick.schedule.reducer, "sub.on_tick")
+	expect.equality(tick.schedule.table, "sub.tick")
+
+	-- `st_table` is only a system table at the top level.
+	expect.equality(schema.table_by_name(root, "sub.st_table").is_system, false)
+end
+
+T["a malformed submodule entry is skipped, not fatal"] = function()
+	local root = schema.parse(module_of({
+		{ Typespace = { types = {} } },
+		{
+			Submodules = {
+				{ namespace = "x" },
+				{ module = module_of({}) },
+				"junk",
+				{ namespace = "", module = module_of({}) },
+			},
+		},
+	}))
+	expect.equality(root.tables, {})
+end
+
+T["v9 has no submodules to see"] = function()
+	-- Documented rather than worked around: the flat shape has no field for them.
+	local v9 = schema.parse(json.decode(read("schema_v9.json")))
+	for _, entry in ipairs(v9.tables) do
+		expect.equality(entry.namespace, nil)
+	end
+end
+
 return T

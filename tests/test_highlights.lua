@@ -21,13 +21,14 @@ T["registers every documented group as a link at load time"] = function()
 	child.lua(EXPECT_ALL_LINKED)
 end
 
-T["the documented group list is exactly the seventeen UI groups"] = function()
+T["the documented group list is exactly the eighteen UI groups"] = function()
 	expect.equality(child.lua_get([[require('spacetime.ui.highlights').links]]), {
 		SpacetimeHeader = "Title",
 		SpacetimeDatabase = "Directory",
 		SpacetimeTable = "Normal",
 		SpacetimeView = "Type",
 		SpacetimeSystemTable = "Comment",
+		SpacetimeNamespace = "Directory",
 		SpacetimeNull = "Comment",
 		SpacetimePrimaryKey = "Identifier",
 		SpacetimeSpecial = "Special",

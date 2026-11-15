@@ -73,6 +73,15 @@ local nodes = {}
 ---@type table<string, boolean>
 local expanded = {}
 
+---Which submodule groups are folded, by database display name then namespace.
+---
+---Recorded as *collapsed* rather than expanded because a group starts open:
+---expanding a database is asking to see what is in it, and a namespace hiding
+---its tables behind a second `<CR>` would be a fold nobody asked for. Survives a
+---refetch, like `expanded`.
+---@type table<string, table<string, boolean>>
+local collapsed_namespaces = {}
+
 ---What a schema fetch concluded, by display name.
 ---
 ---Nothing is recorded while a request is in flight — that is read back from
@@ -147,6 +156,7 @@ local function sync_databases()
 		-- A database whose `/names` request failed is expanded regardless, so its
 		-- error is on screen rather than hidden behind a collapsed marker.
 		db.expanded = expanded[db.name] == true or db.status == "error"
+		db.collapsed_namespaces = collapsed_namespaces[db.name]
 
 		local name = type(db.name) == "string" and db.name or ""
 		-- A `/names` failure is the more fundamental one: a database we could not
@@ -842,6 +852,22 @@ function M.select()
 		return
 	end
 
+	if node.kind == "namespace" then
+		local name, namespace = node.database, node.namespace
+		if not name or not namespace then
+			return
+		end
+		local folded = collapsed_namespaces[name] or {}
+		if node.expanded then
+			folded[namespace] = true
+		else
+			folded[namespace] = nil
+		end
+		collapsed_namespaces[name] = folded
+		M.render()
+		return
+	end
+
 	if node.kind == "table" or node.kind == "view" or node.kind == "system_table" then
 		-- The *canonical* name is what SQL takes; `node.label` is the source
 		-- spelling the developer wrote, and is only ever displayed.
@@ -855,7 +881,9 @@ function M.select()
 			connection = connection,
 			database = node.database,
 			table_name = table_name,
-			label = node.label,
+			-- `node.name` is the qualified spelling (`issues.issueEvent`) where the
+			-- label inside a namespace group is not; the content title wants it whole.
+			label = node.name or node.label,
 			-- The entry carries the primary key; the schema resolves a `Ref` in a
 			-- column's type. Both are already in hand, so neither costs a request.
 			entry = node.entry,
@@ -958,9 +986,12 @@ local function yank(text, what)
 end
 
 ---Yank the name of the node under the cursor.
+---
+---The qualified name where there is one: inside a namespace group the label
+---reads `issueEvent`, but only `issues.issueEvent` can be pasted into SQL.
 function M.yank_name()
 	local node = M.node_under_cursor()
-	yank(node and node.label, "name")
+	yank(node and (node.name or node.label), "name")
 end
 
 ---Yank the identity of the database the cursor is inside.

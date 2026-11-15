@@ -566,4 +566,110 @@ T["several databases render in the order given"] = function()
 	expect.equality(#render.lines, 4 + #schema.tables + #schema.views)
 end
 
+---@return SpacetimeSchema
+local function submodule_schema()
+	return schema_lib.parse(json.decode(read("schema_v10_submodules.json")))
+end
+
+T["a submodule renders as a group between the module's own entries and the system tables"] = function()
+	local schema = with_system_table(submodule_schema())
+	local render = tree.build_lines({ databases = { { name = "crew", expanded = true, schema = schema } } })
+	check_invariants(render)
+
+	local kinds, labels = {}, {}
+	for _, node in ipairs(child_nodes(render)) do
+		kinds[#kinds + 1] = node.kind
+		labels[#labels + 1] = node.label
+	end
+
+	local header
+	for i, node in ipairs(child_nodes(render)) do
+		if node.kind == "namespace" then
+			expect.equality(header, nil)
+			header = i
+		end
+	end
+	expect.no_equality(header, nil)
+
+	-- The module's own ten tables and one view, then the group, then its eight,
+	-- then `st_client`.
+	expect.equality(header, 12)
+	for i = 1, 10 do
+		expect.equality(kinds[i], "table")
+	end
+	expect.equality(kinds[11], "view")
+	expect.equality(labels[header], "issues")
+	expect.equality(labels[header + 1], "collaborator")
+	expect.equality(labels[header + 8], "tracker")
+	expect.equality(kinds[#kinds], "system_table")
+	expect.equality(#kinds, 10 + 1 + 1 + 8 + 1)
+end
+
+T["a namespace group's entries are indented under it and keep their qualified names"] = function()
+	local schema = submodule_schema()
+	local render = tree.build_lines({ databases = { { name = "crew", expanded = true, schema = schema } } })
+	check_invariants(render)
+
+	local header, event
+	for _, node in ipairs(render.nodes) do
+		if node.kind == "namespace" then
+			header = node
+		elseif node.canonical == "issues.issue_event" then
+			event = node
+		end
+	end
+
+	expect.equality(render.lines[header.line], INDENT .. EXPANDED .. " issues")
+	expect.equality(header.expanded, true)
+	expect.equality(header.namespace, "issues")
+	expect.equality(header.name, "issues")
+	expect.equality(header.database, "crew")
+
+	-- Shown short under the header that already says `issues`; carried whole,
+	-- because the yank and the content title want something SQL can take.
+	expect.equality(event.label, "issueEvent")
+	expect.equality(event.name, "issues.issueEvent")
+	expect.equality(event.namespace, "issues")
+	expect.equality(render.lines[event.line], INDENT .. INDENT .. TABLE .. PUBLIC .. " issueEvent")
+
+	local header_span
+	for _, span in ipairs(render.spans) do
+		if span.line == header.line - 1 then
+			header_span = span
+		end
+	end
+	expect.equality(header_span.hl_group, "SpacetimeNamespace")
+	expect.equality(render.lines[header.line]:sub(header_span.start_col + 1, header_span.end_col), "issues")
+end
+
+T["a collapsed namespace group renders only its header"] = function()
+	local schema = submodule_schema()
+	local render = tree.build_lines({
+		databases = { { name = "crew", expanded = true, schema = schema, collapsed_namespaces = { issues = true } } },
+	})
+	check_invariants(render)
+
+	expect.equality(#render.lines, 1 + 10 + 1 + 1)
+	local last = render.nodes[#render.nodes]
+	expect.equality(last.kind, "namespace")
+	expect.equality(last.expanded, false)
+	expect.equality(render.lines[last.line], INDENT .. COLLAPSED .. " issues")
+end
+
+T["a database with only submodule tables is not reported empty"] = function()
+	local schema = submodule_schema()
+	local own = {}
+	for _, entry in ipairs(schema.tables) do
+		if entry.namespace ~= nil then
+			own[#own + 1] = entry
+		end
+	end
+	schema.tables = own
+	schema.views = {}
+	local render = tree.build_lines({ databases = { { name = "crew", expanded = true, schema = schema } } })
+	check_invariants(render)
+	expect.equality(render.nodes[2].kind, "namespace")
+	expect.equality(#render.lines, 1 + 1 + 8)
+end
+
 return T

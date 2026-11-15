@@ -11,6 +11,7 @@ every task in `ROADMAP.md` is executable against these alone.
 | `sql_rows.json` | `POST /v1/database/spacegym/sql` | `£` and `🎟` in real rows; an Option as `[0,"£"]` |
 | `sql_bigint.json` | `POST /v1/database/spacegym/sql` | U256 as a hex *string* beside U128 as a bare *number* |
 | `logs.ndjson` | `GET /v1/database/spacegym/logs?num_lines=40` | 11 real NDJSON log lines |
+| `schema_v10_submodules.json` | `GET /v1/database/crew/schema?version=10` on a local 2.14.1 | a `Submodules` section: the `issues` namespace, its own typespace |
 
 `schema_v10.json` and `schema_v9.json` are the **same module** in both shapes, so the
 v10→v9 fallback can be tested for equivalence rather than merely for parsing.
