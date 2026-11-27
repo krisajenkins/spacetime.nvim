@@ -176,13 +176,23 @@ end
 -- Bodies
 --------------------------------------------------------------------------------
 
--- `:SpacetimeConnect` cases. The layout is never opened here, which makes
--- `sidebar.reconnect()` a no-op and keeps every one of these off the transport:
--- what is under test is the selection and what it invalidates, not the refetch
--- that follows. The environment is cleared first because a developer shell with
--- a `SPACETIMEDB_HOST` in it would otherwise resolve somewhere else entirely.
+-- `:SpacetimeConnect` cases. A switch opens the layout, and so starts a fetch;
+-- the transport is stubbed to a request that never answers, which keeps every
+-- one of these off the wire: what is under test is the selection and what it
+-- invalidates, not the refetch that follows. Requests are counted so a case can
+-- see that the switch did fetch. The environment is cleared first because a
+-- developer shell with a `SPACETIMEDB_HOST` in it would otherwise resolve
+-- somewhere else entirely.
 local function clear_env()
 	child.lua([[
+		REQUESTS = 0
+		package.loaded['spacetime.lib.http'] = {
+			request = function()
+				REQUESTS = REQUESTS + 1
+				return { kill = function() end }
+			end,
+			stream = function() return { kill = function() end } end,
+		}
 		for _, name in ipairs({ 'HOST', 'PORT', 'SERVER', 'DATABASE', 'TOKEN' }) do
 			vim.env['SPACETIMEDB_' .. name] = nil
 		end
@@ -215,6 +225,59 @@ T[":SpacetimeConnect switches to a cli.toml nickname"] = function()
 	local notified = child.lua_get("NOTIFIED")
 	expect.equality(#notified, 1)
 	expect.equality(notified[1]:find("testnet", 1, true) ~= nil, true)
+end
+
+-- Window names in the current tabpage, sorted, for the layout assertions.
+local function window_names()
+	return sorted(child.lua_get([[
+		vim.tbl_map(function(winid)
+			return vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(winid))
+		end, vim.api.nvim_tabpage_list_wins(0))
+	]]))
+end
+
+T[":SpacetimeConnect opens the layout when it is closed"] = function()
+	clear_env()
+	child.lua([[ require('spacetime').setup({ identity = 'c200aaaa' }) ]])
+
+	child.lua([[ vim.cmd('SpacetimeConnect testnet') ]])
+
+	local names = window_names()
+	expect.equality(vim.tbl_contains(names, "spacetime://sidebar"), true)
+	expect.equality(vim.tbl_contains(names, "spacetime://content"), true)
+	expect.equality(child.lua_get("REQUESTS") > 0, true)
+end
+
+T[":SpacetimeConnect reuses a layout that is already open"] = function()
+	clear_env()
+	child.lua([[ require('spacetime').setup({ identity = 'c200aaaa' }) ]])
+	child.lua([[ vim.cmd('Spacetime') ]])
+	local before = window_names()
+	child.lua([[ REQUESTS = 0 ]])
+
+	child.lua([[ vim.cmd('SpacetimeConnect testnet') ]])
+
+	expect.equality(window_names(), before)
+	expect.equality(child.lua_get("REQUESTS") > 0, true)
+end
+
+T[":SpacetimeConnect! opens the layout too"] = function()
+	clear_env()
+	child.lua([[ vim.cmd('SpacetimeConnect testnet') ]])
+	child.lua([[ require('spacetime.ui.sidebar').close() ]])
+
+	child.lua([[ vim.cmd('SpacetimeConnect!') ]])
+
+	expect.equality(vim.tbl_contains(window_names(), "spacetime://sidebar"), true)
+end
+
+T[":SpacetimeConnect with no argument or a bad nickname leaves the layout closed"] = function()
+	clear_env()
+
+	child.lua([[ vim.cmd('SpacetimeConnect') ]])
+	child.lua([[ vim.cmd('SpacetimeConnect nosuchserver') ]])
+
+	expect.equality(vim.tbl_contains(window_names(), "spacetime://sidebar"), false)
 end
 
 T["a nickname cli.toml does not have is refused, and changes nothing"] = function()

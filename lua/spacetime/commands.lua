@@ -265,6 +265,21 @@ local function report_servers()
 	vim.api.nvim_echo({ { table.concat(lines, "\n") } }, true, {})
 end
 
+---Put the browser on screen against the server just switched to.
+---
+---An open layout re-resolves and refetches in place; a closed one is opened,
+---because switching server is nearly always the step before browsing it, and a
+---second `:Spacetime` to see the result is a step the user should not need. The
+---cache has already gone with the old server, so `open()` fetches afresh.
+local function show_switched()
+	local sidebar = require("spacetime.ui.sidebar")
+	if sidebar.is_open() then
+		sidebar.reconnect()
+	else
+		sidebar.open()
+	end
+end
+
 ---Switch to a `cli.toml` server nickname. What `:SpacetimeConnect [nick]` does.
 ---
 ---With no argument it reports rather than switches, because a command that
@@ -284,7 +299,7 @@ local function connect(arg, bang)
 			return
 		end
 		drop_everything()
-		require("spacetime.ui.sidebar").reconnect()
+		show_switched()
 		local connection = config.current(vim.api.nvim_get_current_buf())
 		logger.info(("back to the configured server: %s"):format(connection and connection.url or "unresolved"))
 		return
@@ -307,7 +322,7 @@ local function connect(arg, bang)
 	end
 
 	drop_everything()
-	require("spacetime.ui.sidebar").reconnect()
+	show_switched()
 	logger.info(("connected to %s (%s)"):format(arg, connection.url))
 end
 

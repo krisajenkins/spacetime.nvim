@@ -331,19 +331,21 @@ tokens in that file are never touched by completion.
     A switch is a clean break. Everything in flight is cancelled, a log follow
     is stopped, and the whole cache — the database list, every schema, every
     page of rows — is dropped, because all of it is what the OLD server said.
-    An open layout re-resolves and refetches on the spot, and the content
-    window goes back to its placeholder rather than leaving another server's
-    rows on screen. Expanded databases stay expanded: that is your arrangement
-    of the tree, not anything a server told us.
+    If the browser is closed, a switch opens it, so there is no |:Spacetime|
+    to follow up with. If it is already open it re-resolves and refetches on
+    the spot, and the content window goes back to its placeholder rather than
+    leaving another server's rows on screen. Expanded databases stay
+    expanded: that is your arrangement of the tree, not anything a server
+    told us.
 
                                                           *:SpacetimeConnect!*
 :SpacetimeConnect!
 
     Forget the selection and go back to whatever the configuration resolves
-    to, invalidating exactly what a switch does. This is the only way back
-    when the address you started from came from a `host`/`port` rather than a
-    nickname you could retype. With nothing selected it says so and does
-    nothing.
+    to, invalidating and opening exactly as a switch does. This is the only
+    way back when the address you started from came from a `host`/`port`
+    rather than a nickname you could retype. With nothing selected it says so
+    and does nothing.
 
     |:SpacetimeStatus| marks a selected server, so a report pasted into a bug
     never names a server that appears in none of your files.

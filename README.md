@@ -217,11 +217,12 @@ are, and **the selection does not change**: a typo cannot disconnect you.
 
 A switch is a clean break. Everything in flight is cancelled, a log follow is
 stopped, and the whole cache — the database list, every schema, every page of
-rows — is dropped, because all of it is what the *old* server said. An open
-layout re-resolves and refetches on the spot, and the content window goes back
-to its placeholder rather than leaving another server's rows on screen. Your
-expanded databases stay expanded; that is your arrangement of the tree, not
-anything a server told us.
+rows — is dropped, because all of it is what the *old* server said. If the
+browser is closed, a switch opens it, so there is no `:Spacetime` to follow up
+with. If it is already open it re-resolves and refetches on the spot, and the
+content window goes back to its placeholder rather than leaving another
+server's rows on screen. Your expanded databases stay expanded; that is your
+arrangement of the tree, not anything a server told us.
 
 The bang is the undo, and it is the only way back when the address you started
 from came from a `host`/`port` rather than a nickname you could retype.
