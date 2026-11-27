@@ -84,6 +84,14 @@ function M.key(kind, db, table_name)
 	return kind .. ":" .. db
 end
 
+---The flat key the database list is requested and cached under.
+---
+---Not built by `M.key`, whose key space is per-database (`schema:`/`rows:`/
+---`logs:`) and has no room for a session-wide list — but it lives beside it,
+---because it is a key into the same two tables and this module is where their
+---naming rule is written down.
+M.DATABASES_KEY = "databases"
+
 --------------------------------------------------------------------------------
 -- Cancellation and the sequence guard
 --------------------------------------------------------------------------------
@@ -349,7 +357,8 @@ end
 -- Teardown
 --------------------------------------------------------------------------------
 
----Tear everything down: for tests, and for `q` closing the layout.
+---Tear everything down. For tests: `q` closing the layout is `cancel_all`, which
+---keeps the cache, so reopening it is instant.
 ---
 ---Timers are closed here rather than merely stopped — an open libuv handle
 ---keeps a headless Neovim alive and would hang the test runner. The sequence

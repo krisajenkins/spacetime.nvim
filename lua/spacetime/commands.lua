@@ -31,11 +31,6 @@
 
 local M = {}
 
----The flat cache key the database list lives under, once something fetches it
----(roadmap task 24). Not built from `state.key`, whose key space is per-database
----(`schema:`/`rows:`/`logs:`) and has no room for a session-wide list.
-M.DATABASES_KEY = "databases"
-
 --------------------------------------------------------------------------------
 -- Completion
 --------------------------------------------------------------------------------
@@ -113,7 +108,7 @@ end
 
 ---Every database name the cache knows of.
 ---
----Two sources, unioned: the database list itself (`M.DATABASES_KEY`), and the
+---Two sources, unioned: the database list itself (`state.DATABASES_KEY`), and the
 ---names embedded in the per-database cache keys — anything already fetched
 ---*about* a database names it in its own key, so a session that expanded one
 ---database can complete it even before the list lands.
@@ -121,7 +116,7 @@ end
 local function cached_databases()
 	local seen = {}
 
-	local entries = cache()[M.DATABASES_KEY]
+	local entries = cache()[require("spacetime.state").DATABASES_KEY]
 	if type(entries) == "table" then
 		-- Tolerant of both shapes: a `SpacetimeDatabaseEntry[]` from
 		-- `client.list_databases`, or a plain list of names.

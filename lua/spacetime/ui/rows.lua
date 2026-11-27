@@ -298,15 +298,8 @@ function M.render()
 	-- painted into a buffer the user had already opened by hand.
 	M.apply_keymaps(bufnr)
 
-	local lines, spans, layout
-	local ok, built_lines, built_spans, built_layout = pcall(build, current)
-	if ok then
-		lines, spans, layout = built_lines, built_spans, built_layout
-	else
-		-- Strip the "file:line: " a raise carries: the message is for a user, not
-		-- for whoever is reading this file.
-		lines, spans = sections.error_lines((tostring(built_lines):gsub("^.-:%d+: ", "")))
-	end
+	-- `guarded` is what turns a raise from `build` into buffer text.
+	local lines, spans, layout = sections.guarded(build, current)
 	-- `nil` for `loading…`, an error, or an empty result: there is no grid to map
 	-- a cursor against, and `M.sort` says so by refusing to run.
 	current.layout = layout
@@ -339,19 +332,32 @@ end
 ---@field index integer Index into `result.rows` — the *data* row, not the line.
 ---@field column integer 1-based index into `result.columns`.
 
----The data row and grid column under the cursor, or `nil` when there is none.
+---Where the cursor is in a grid that is on screen.
+---@class SpacetimeRowsPosition
+---@field view SpacetimeRowsView The view on screen.
+---@field result SpacetimeSqlResult The result it was rendered from.
+---@field layout SpacetimeGridLayout What was last painted.
+---@field winid integer The window showing the grid.
+---@field column integer 1-based index into `result.columns`.
+---@field index? integer Index into `result.rows`; `nil` off the data rows.
+
+---The grid column the cursor is in and, when it is on one, the data row.
 ---
----`nil` is every case in which a key bound to this must be a no-op: no view, one
----still loading or in error, a result with no columns, a content window nobody
----is showing, and a cursor on the badge, on the header or on the `(no rows)`
----marker. `order` is what turns a line into a data index, so this answers with
----the row the user is *looking at* whatever the grid is currently sorted by.
----@return SpacetimeRowsCursor|nil
-local function cell_under_cursor()
+---`nil` is every case in which there is no grid to be anywhere in: no view, one
+---still loading or in error, a result with no columns, and a content window
+---nobody is showing. A cursor on the badge, on the header or on the `(no rows)`
+---marker is still *in a column* — which is all a sort needs — so that is an
+---answer with no `index` rather than no answer.
+---
+---`order` is what turns a line into a data index, so this answers with the row
+---the user is *looking at* whatever the grid is currently sorted by.
+---@return SpacetimeRowsPosition|nil
+local function grid_position()
 	local current = view
 	if current == nil or current.status ~= "ready" then
 		return nil
 	end
+	-- No layout means no grid: `loading…`, an error, or a result with no columns.
 	local layout, result = current.layout, current.result
 	if layout == nil or type(result) ~= "table" or #result.columns == 0 then
 		return nil
@@ -363,18 +369,33 @@ local function cell_under_cursor()
 	end
 
 	local cursor = vim.api.nvim_win_get_cursor(winid)
-	-- `first_data_line` already counts the badge, so this is buffer lines
-	-- throughout. A line above the grid indexes `order` at zero or below and a
-	-- line past it indexes past the end; both are `nil`, which is the answer.
-	local index = current.order[cursor[1] - layout.first_data_line + 1]
-	local row = index ~= nil and result.rows[index] or nil
-	if index == nil or type(row) ~= "table" then
+	local line = vim.api.nvim_buf_get_lines(bufnr, cursor[1] - 1, cursor[1], false)[1] or ""
+	return {
+		view = current,
+		result = result,
+		layout = layout,
+		winid = winid,
+		column = require("spacetime.ui.grid").column_at(line, cursor[2], layout.widths),
+		-- `first_data_line` already counts the badge, so this is buffer lines
+		-- throughout. A line above the grid indexes `order` at zero or below and a
+		-- line past it indexes past the end; both are `nil`, which is the answer.
+		index = current.order[cursor[1] - layout.first_data_line + 1],
+	}
+end
+
+---The data row and grid column under the cursor, or `nil` when there is none.
+---
+---`nil` is every case in which a key bound to this must be a no-op: everything
+---`grid_position` answers `nil` for, and a cursor that is in the grid but not on
+---one of its rows.
+---@return SpacetimeRowsCursor|nil
+local function cell_under_cursor()
+	local at = grid_position()
+	local row = (at ~= nil and at.index ~= nil) and at.result.rows[at.index] or nil
+	if at == nil or type(row) ~= "table" then
 		return nil
 	end
-
-	local line = vim.api.nvim_buf_get_lines(bufnr, cursor[1] - 1, cursor[1], false)[1] or ""
-	local column = require("spacetime.ui.grid").column_at(line, cursor[2], layout.widths)
-	return { view = current, result = result, row = row, index = index, column = column }
+	return { view = at.view, result = at.result, row = row, index = at.index, column = at.column }
 end
 
 --------------------------------------------------------------------------------
@@ -395,28 +416,14 @@ end
 ---
 ---A no-op unless a grid is actually on screen.
 function M.sort()
-	local current = view
-	if current == nil or current.status ~= "ready" then
+	local at = grid_position()
+	if at == nil then
 		return
 	end
-	-- No layout means no grid: `loading…`, an error, or a result with no columns.
-	local layout = current.layout
-	local result = current.result
-	if layout == nil or type(result) ~= "table" or #result.columns == 0 then
-		return
-	end
-
-	local winid, bufnr = content_window()
-	if winid == nil or bufnr == nil then
-		return
-	end
-
-	local cursor = vim.api.nvim_win_get_cursor(winid)
-	local line = vim.api.nvim_buf_get_lines(bufnr, cursor[1] - 1, cursor[1], false)[1] or ""
-	local column = require("spacetime.ui.grid").column_at(line, cursor[2], layout.widths)
+	local current, result, layout, winid, column = at.view, at.result, at.layout, at.winid, at.column
 	-- The data row under the cursor, read *before* the mapping changes under it.
 	-- `nil` on the header and on the `(no rows)` marker, neither of which moves.
-	local anchor = current.order[cursor[1] - layout.first_data_line + 1]
+	local anchor = at.index
 
 	-- Same column again reverses; a different column starts ascending, which is
 	-- the direction a column the user has just picked is asked for.

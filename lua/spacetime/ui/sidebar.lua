@@ -14,7 +14,7 @@
 --    to, and get the working directory as the answer. Resolving first is what
 --    makes "run `:Spacetime` in a module repo and land on its database" work.
 -- 2. **One request key, and a sequence token round every response.** The list
---    goes out under `commands.DATABASES_KEY`, so a second `:Spacetime` kills the
+--    goes out under `state.DATABASES_KEY`, so a second `:Spacetime` kills the
 --    first fetch, and a response that arrives after its token was burned is
 --    dropped rather than painted over the newer one. The handle is registered
 --    with `state.request` *before* the request is made: a stubbed transport (and,
@@ -53,7 +53,7 @@
 --    and wherever the preserved row lands if the database has gone too.
 --
 -- Every `require` is inside a function body, matching `commands.lua`: this
--- module is only reached by running a command, and `spacetime.commands` requires
+-- module is only reached by running a command, and the views it opens require
 -- it back. The one exception is `ui/keys` in `M.KEYMAPS`, which is evaluated when
 -- that table is constructed — safe because `ui/keys.lua` requires nothing at
 -- load time, so it cannot cycle back here.
@@ -134,10 +134,10 @@ M.PLACEHOLDER = {
 
 ---The cache and in-flight key the database list lives under.
 ---
----Read from `commands.lua` rather than re-spelt here: one name, one owner.
+---Read from `state.lua` rather than re-spelt here: one name, one owner.
 ---@return string
 local function databases_key()
-	return require("spacetime.commands").DATABASES_KEY
+	return require("spacetime.state").DATABASES_KEY
 end
 
 ---Re-derive the per-database view state from this module's own tables.
@@ -311,23 +311,29 @@ function M.render()
 	end
 end
 
----Write the placeholder into the content buffer, unless it already says
----something. `ui/rows.lua` writes real content there, and reopening the layout
----must never clobber it — neither its lines nor the key map that goes with them.
+---Write the placeholder into the content buffer, with its key map.
 ---
 ---The placeholder gets the two shared keys and nothing else: `q` and `<Tab>` must
 ---work in the content window from the moment the layout opens, not only once a
 ---view has painted into it. Every view re-applies its own map on render, which
 ---puts these back among the rest.
+---@param bufnr integer The content buffer.
+local function paint_placeholder(bufnr)
+	local keys = require("spacetime.ui.keys")
+	require("spacetime.ui.buffer").set_lines(bufnr, M.PLACEHOLDER)
+	keys.apply(bufnr, { keys.CLOSE, keys.FOCUS })
+end
+
+---Write the placeholder into the content buffer, unless it already says
+---something. `ui/rows.lua` writes real content there, and reopening the layout
+---must never clobber it — neither its lines nor the key map that goes with them.
 ---@param bufnr integer
 local function place_placeholder(bufnr)
 	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
 	if #lines > 1 or (lines[1] or "") ~= "" then
 		return
 	end
-	local keys = require("spacetime.ui.keys")
-	require("spacetime.ui.buffer").set_lines(bufnr, M.PLACEHOLDER)
-	keys.apply(bufnr, { keys.CLOSE, keys.FOCUS })
+	paint_placeholder(bufnr)
 end
 
 --------------------------------------------------------------------------------
@@ -634,9 +640,7 @@ function M.reconnect()
 	local content = buffer.find(buffer.CONTENT_NAME)
 	if content and vim.api.nvim_buf_is_valid(content) then
 		buffer.claim_content(M.PLACEHOLDER_OWNER)
-		local keys = require("spacetime.ui.keys")
-		buffer.set_lines(content, M.PLACEHOLDER)
-		keys.apply(content, { keys.CLOSE, keys.FOCUS })
+		paint_placeholder(content)
 	end
 
 	fetch()

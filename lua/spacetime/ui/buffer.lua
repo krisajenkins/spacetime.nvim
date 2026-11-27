@@ -291,10 +291,10 @@ end
 -- Who is painting the content buffer
 --------------------------------------------------------------------------------
 
--- The content buffer is shared: the row grid, the schema view and (later) the
--- log view all paint into it, and only one of them is on screen at a time. A
--- name rather than a handle, for the same reason the layout is found by buffer
--- name: it survives the buffer being wiped and recreated.
+-- The content buffer is shared: the row grid, the schema view, the functions
+-- view and the log view all paint into it, and only one of them is on screen at
+-- a time. A name rather than a handle, for the same reason the layout is found
+-- by buffer name: it survives the buffer being wiped and recreated.
 local content_owner = nil ---@type string|nil
 
 ---Claim the content buffer for `owner`.

@@ -93,7 +93,7 @@ local T = new_set({
 ---Seed the cache with a database list, one schema and one rows entry.
 local function seed_cache()
 	child.lua([[
-		STATE.cache_set(C.DATABASES_KEY, {
+		STATE.cache_set(STATE.DATABASES_KEY, {
 			{ identity = 'aa', name = 'spacegym', names = { 'spacegym' } },
 			{ identity = 'bb', name = 'spacetutorial', names = { 'spacetutorial' } },
 		})
@@ -465,7 +465,7 @@ end
 
 T["a cache full of the wrong shapes still completes cleanly"] = function()
 	child.lua([[
-		STATE.cache_set(C.DATABASES_KEY, 'not a list')
+		STATE.cache_set(STATE.DATABASES_KEY, 'not a list')
 		STATE.cache_set('schema:broken', { tables = 42, views = { 'nonsense', {} } })
 		STATE.cache_set('rows:', {})
 	]])

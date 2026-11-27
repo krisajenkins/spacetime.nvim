@@ -1,17 +1,16 @@
 -- Buffer-local keymaps for the plugin's own buffers.
 --
--- Three renderers bind keys — `ui/sidebar.lua`, `ui/rows.lua` and
--- `ui/schema.lua` — and each of them described its own `apply_keymaps` loop
--- before this module existed. One loop is now here, and the reason it is worth a
--- module of its own is the *unbinding*, which none of them did:
+-- Every renderer binds keys — the sidebar, and the four views that share the
+-- content window — and they all do it through the one loop here. The reason it
+-- is worth a module of its own is the *unbinding*:
 --
--- **The content buffer is shared.** The rows grid and the schema view paint into
--- the same `spacetime://content` buffer, so the keys one of them set are still
--- live when the other takes the buffer over. A `]p` left behind by the grid
+-- **The content buffer is shared.** The row grid, the schema view, the functions
+-- view and the log view all paint into the same `spacetime://content` buffer, so
+-- the keys one of them set are still live when another takes the buffer over. A `]p` left behind by the grid
 -- would page a table that is no longer on screen, and a `s` would sort a layout
 -- that no longer exists. So `M.apply` is "bind exactly these": whatever the last
--- call put in the buffer comes off first, and a view whose only key is the
--- shared `q` (the schema view) clears the buffer by asking for that alone.
+-- call put in the buffer comes off first, and a view with only the shared keys
+-- (the schema view) clears the grid's off the buffer by asking for those alone.
 --
 -- Three mappings are defined here rather than by a view: `M.CLOSE`, `M.FOCUS`
 -- and `M.REFRESH`. Every buffer the plugin paints binds them, by listing them in

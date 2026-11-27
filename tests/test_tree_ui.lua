@@ -78,7 +78,7 @@ local T = new_set({
 			B = require('spacetime.ui.buffer')
 			S = require('spacetime.ui.sidebar')
 			STATE = require('spacetime.state')
-			KEY = require('spacetime.commands').DATABASES_KEY
+			KEY = require('spacetime.state').DATABASES_KEY
 
 			NOTIFIED = {}
 			vim.notify = function(msg) NOTIFIED[#NOTIFIED + 1] = msg end

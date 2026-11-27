@@ -359,15 +359,8 @@ function M.render()
 	-- buffer; see point 5 of the module header.
 	require("spacetime.ui.keys").apply(bufnr, M.KEYMAPS)
 
-	local lines, spans
-	local ok, built_lines, built_spans = pcall(build, current)
-	if ok then
-		lines, spans = built_lines, built_spans
-	else
-		-- Strip the "file:line: " a raise carries: the message is for a user, not
-		-- for whoever is reading this file.
-		lines, spans = sections.error_lines((tostring(built_lines):gsub("^.-:%d+: ", "")))
-	end
+	-- `guarded` is what turns a raise from `build` into buffer text.
+	local lines, spans = sections.guarded(build, current)
 
 	-- The one write. Everything above assembles; nothing below adds a line.
 	buffer.paint(bufnr, lines, spans)

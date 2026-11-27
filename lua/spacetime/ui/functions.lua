@@ -79,10 +79,6 @@ local LOADING = "loading…"
 ---gets back from the same request.
 ---@class SpacetimeFunctionsDisplay : SpacetimeFunctionsRequest, SpacetimeDetailDisplay
 
----What is on screen, or being fetched onto it. `nil` before the first open.
----@type SpacetimeFunctionsDisplay|nil
-local view = nil
-
 --------------------------------------------------------------------------------
 -- Building the lines
 --------------------------------------------------------------------------------
@@ -157,8 +153,14 @@ local function build(current)
 end
 
 --------------------------------------------------------------------------------
--- Painting
+-- The view
 --------------------------------------------------------------------------------
+
+-- Everything but `build` is `ui/detail.lua`'s: the view on screen, the render,
+-- the cache and the fetch are the same machine the schema view runs on, and the
+-- same request — see point 3 of the module header — so this and the schema view
+-- supersede each other rather than both asking.
+local detail = require("spacetime.ui.detail").view({ owner = M.OWNER, keymaps = M.KEYMAPS, build = build })
 
 ---Paint the current view into the content buffer.
 ---
@@ -166,49 +168,7 @@ end
 ---or when another view has claimed it since — a schema response that lands after
 ---the user has opened a table's rows must not paint over the grid.
 function M.render()
-	local current = view
-	if current == nil then
-		return
-	end
-
-	local buffer = require("spacetime.ui.buffer")
-	local bufnr = buffer.content_target(M.OWNER)
-	if not bufnr then
-		return
-	end
-	-- Applying this view's one-key map is how the row grid's keys come off the
-	-- shared buffer; see point 4 of the module header.
-	require("spacetime.ui.keys").apply(bufnr, M.KEYMAPS)
-
-	local lines, spans
-	local ok, built_lines, built_spans = pcall(build, current)
-	if ok then
-		lines, spans = built_lines, built_spans
-	else
-		-- Strip the "file:line: " a raise carries: the message is for a user, not
-		-- for whoever is reading this file.
-		lines, spans = sections.error_lines((tostring(built_lines):gsub("^.-:%d+: ", "")))
-	end
-
-	-- The one write. Everything above assembles; nothing below adds a line.
-	buffer.paint(bufnr, lines, spans)
-end
-
---------------------------------------------------------------------------------
--- Fetching
---------------------------------------------------------------------------------
-
----Fetch the database's schema and repaint when it lands.
----
----`ui/detail.lua` owns the request itself, because the schema view wants exactly
----the same one: the same key and the same cache the sidebar's own fetch uses —
----see point 2 of the module header — so this and the schema view supersede each
----other rather than both asking.
----@param current SpacetimeFunctionsDisplay
-local function fetch(current)
-	require("spacetime.ui.detail").fetch_schema(current, function()
-		return current == view
-	end, M.render)
+	detail.render()
 end
 
 ---Show a database's reducers and procedures in the content window.
@@ -229,36 +189,7 @@ function M.open(request)
 		return
 	end
 
-	local state = require("spacetime.state")
-	local key = state.key("schema", request.database)
-
-	-- A different database is a different key, so `state.request` below would leave
-	-- the previous fetch running and its token live. Cancel it by hand.
-	if view ~= nil then
-		local previous = state.key("schema", view.database)
-		if previous ~= key then
-			state.cancel(previous)
-		end
-	end
-
-	view = {
-		connection = request.connection,
-		database = request.database,
-		status = "loading",
-	}
-
-	require("spacetime.ui.buffer").claim_content(M.OWNER)
-
-	local cached = state.cache_get(key)
-	if type(cached) == "table" then
-		view.status = "ready"
-		view.schema = cached
-		M.render()
-		return
-	end
-
-	M.render()
-	fetch(view)
+	detail.show({ connection = request.connection, database = request.database })
 end
 
 ---Re-request the schema behind the view, and repaint it.
@@ -270,21 +201,7 @@ end
 ---refreshes the schema the other would have been served from.
 ---@return boolean refreshed False when no function list has been opened yet.
 function M.refresh()
-	local current = view
-	if current == nil then
-		return false
-	end
-
-	local state = require("spacetime.state")
-	state.cache_invalidate(state.key("schema", current.database))
-
-	current.status = "loading"
-	current.error = nil
-	current.schema = nil
-
-	M.render()
-	fetch(current)
-	return true
+	return detail.refresh()
 end
 
 return M

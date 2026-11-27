@@ -1,4 +1,5 @@
--- The sink the two detail views assemble their lines in.
+-- The sink the two detail views assemble their lines in, and the `error:` block
+-- every content view shares.
 --
 -- `ui/schema.lua` and `ui/functions.lua` both paint the same shape: a title, a
 -- badge under it, then headed sections of aligned rows — or `(none)` where a
@@ -118,6 +119,31 @@ function M.error_lines(message)
 		M.push(sink, raw, "SpacetimeError")
 	end
 	return sink.lines, sink.spans
+end
+
+---Run a view's `build`, turning anything it raises into an `error:` block.
+---
+---The step every content view's `render` takes between assembling and painting
+---— point 2 of the module header — kept here so the four of them cannot come to
+---disagree about what a raise looks like on screen. The "file:line: " a raise
+---carries is stripped: the message is for a user, not for whoever is reading the
+---file it came from.
+---
+---`build` may hand back a third value alongside its lines and spans (the row
+---grid's layout); it is passed through, and is `nil` when the build raised.
+---@generic T
+---@param build fun(current: T): string[], SpacetimeGridSpan[], any
+---@param current T The view to build.
+---@return string[] lines
+---@return SpacetimeGridSpan[] spans
+---@return any extra `build`'s third return, or `nil` after a raise.
+function M.guarded(build, current)
+	local ok, lines, spans, extra = pcall(build, current)
+	if ok then
+		return lines, spans, extra
+	end
+	local error_lines, error_spans = M.error_lines((tostring(lines):gsub("^.-:%d+: ", "")))
+	return error_lines, error_spans, nil
 end
 
 return M

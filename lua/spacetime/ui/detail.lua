@@ -1,15 +1,20 @@
--- The fetch the two detail views share.
+-- The machine the two detail views share.
 --
 -- `ui/schema.lua` and `ui/functions.lua` are the same machine pointed at two
 -- readings of one response: both want the database's schema, both want it under
--- the same `state` key as everything else that asks, and both want the tree
--- repainted afterwards. `ui/sections.lua` is where they share the *layout*; this
--- is where they share the *request*, so the caching rule cannot come to mean two
--- different things depending on which view you opened first.
+-- the same `state` key as everything else that asks, both want the tree
+-- repainted afterwards, and both then paint, cache and refresh in exactly the
+-- same way. `ui/sections.lua` is where they share the *layout*; this is where
+-- they share everything else, so the caching rule cannot come to mean two
+-- different things depending on which view you opened first. What is left in
+-- each of them is the one thing that differs: `build`, the lines to show.
 --
--- It lives under `ui/` rather than `lib/` because it calls `ui/sidebar.render`,
--- not because it paints anything itself: what to do with the answer is entirely
--- the caller's, through the two functions it passes in.
+-- `M.view` is that machine — the view on screen, its render, its open and its
+-- refresh — and `M.fetch_schema` is the request underneath it.
+--
+-- It lives under `ui/` rather than `lib/` because it paints the content buffer
+-- and calls `ui/sidebar.render`. Every `require` is inside a function body, as
+-- everywhere else under `ui/`: the sidebar requires both views back.
 --
 -- Three things this file exists to get right:
 --
@@ -81,6 +86,142 @@ function M.fetch_schema(current, still_showing, render)
 			render()
 		end)
 	end)
+end
+
+---What makes one detail view different from the other.
+---@class SpacetimeDetailSpec
+---@field owner string The name the view claims the content buffer under.
+---@field keymaps SpacetimeKeymap[] Every key the content window binds while it is showing.
+---@field build fun(current: SpacetimeDetailDisplay): string[], SpacetimeGridSpan[] May raise.
+
+---What a detail view is opened on. Either view may add fields of its own for
+---its `build` to read — the schema view's `table_name` — and they are carried
+---through untouched.
+---@class SpacetimeDetailTarget
+---@field connection SpacetimeConnection
+---@field database string
+
+---One detail view: what is on screen, and the three things that happen to it.
+---@class SpacetimeDetailView
+---@field show fun(target: SpacetimeDetailTarget) Replace the view and paint it, fetching if need be.
+---@field render fun() Paint the view on screen, if this view still holds the buffer.
+---@field refresh fun(): boolean Drop the cached schema and fetch it again. False before the first `show`.
+
+---A detail view over `spec.build`.
+---
+---The view on screen is held here, in the closure, rather than in the module
+---that asked for it: it is this machine's state, and neither view has any reason
+---to read it except through `build`, which is handed it.
+---@param spec SpacetimeDetailSpec
+---@return SpacetimeDetailView
+function M.view(spec)
+	---What is on screen, or being fetched onto it. `nil` before the first `show`.
+	---@type SpacetimeDetailDisplay|nil
+	local view = nil
+
+	local V = {}
+
+	---Paint the current view into the content buffer.
+	---
+	---A no-op when there is nothing to show, when the content buffer does not
+	---exist, or when another view has claimed it since — a schema response that
+	---lands after the user has opened a table's rows must not paint over the grid.
+	function V.render()
+		local current = view
+		if current == nil then
+			return
+		end
+
+		local buffer = require("spacetime.ui.buffer")
+		local bufnr = buffer.content_target(spec.owner)
+		if not bufnr then
+			return
+		end
+		-- Applying this view's short key map is how the row grid's keys come off
+		-- the shared buffer: a stale `]p` must not page a grid that is no longer
+		-- displayed.
+		require("spacetime.ui.keys").apply(bufnr, spec.keymaps)
+
+		-- `guarded` assembles, and turns a raise into buffer text.
+		local lines, spans = require("spacetime.ui.sections").guarded(spec.build, current)
+
+		-- The one write. Everything above assembles; nothing below adds a line.
+		buffer.paint(bufnr, lines, spans)
+	end
+
+	---@param current SpacetimeDetailDisplay
+	local function fetch(current)
+		M.fetch_schema(current, function()
+			return current == view
+		end, V.render)
+	end
+
+	---Show `display`, from the session cache when the schema is already in hand.
+	---
+	---The cache is the one the sidebar's expansion fills, so a database already
+	---expanded in the tree renders without a request; `refresh` is the only thing
+	---that expires it.
+	---@param target SpacetimeDetailTarget Taken over, and becomes the view.
+	function V.show(target)
+		local display = target --[[@as SpacetimeDetailDisplay]]
+		local state = require("spacetime.state")
+		local key = state.key("schema", display.database)
+
+		-- A different database is a different key, so `state.request` in the fetch
+		-- would leave the previous one running and its token live. Cancel it by
+		-- hand.
+		if view ~= nil then
+			local previous = state.key("schema", view.database)
+			if previous ~= key then
+				state.cancel(previous)
+			end
+		end
+
+		display.status = "loading"
+		view = display
+
+		require("spacetime.ui.buffer").claim_content(spec.owner)
+
+		local cached = state.cache_get(key)
+		if type(cached) == "table" then
+			display.status = "ready"
+			display.schema = cached
+			V.render()
+			return
+		end
+
+		V.render()
+		fetch(display)
+	end
+
+	---Re-request the schema behind the view, and repaint it.
+	---
+	---The cache entry goes first: it is keyed by database and has no TTL, so a
+	---refresh that read it would re-render the schema it is meant to replace —
+	---and dropping it is also what makes `r` the way to see a module you have just
+	---republished. Everything else about the view is kept, because a refresh is
+	---the same view again; and since both detail views share the entry, refreshing
+	---either one refreshes the schema the other would have been served from.
+	---@return boolean refreshed False when nothing has been shown yet.
+	function V.refresh()
+		local current = view
+		if current == nil then
+			return false
+		end
+
+		local state = require("spacetime.state")
+		state.cache_invalidate(state.key("schema", current.database))
+
+		current.status = "loading"
+		current.error = nil
+		current.schema = nil
+
+		V.render()
+		fetch(current)
+		return true
+	end
+
+	return V
 end
 
 return M
