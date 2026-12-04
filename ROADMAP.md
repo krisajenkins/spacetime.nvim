@@ -641,6 +641,16 @@ be one commit.
   access, and hangs the schema, the rows and the logs off it. A second view over the same
   names would duplicate `ui/tree.lua`'s grouping and access rules in a second place and
   give the user nothing they did not already have one keystroke away.
+- **`:SpacetimeDatabases` was removed after v1**, for the same reason. It was `:Spacetime`
+  with the cached database list dropped first — exactly `:Spacetime` followed by `r` — and
+  since the sidebar *is* the database list it opened no view of its own, while its name
+  promised a listing that does not exist.
+- **`gL` toggles a log follow, from either window.** A follow could be started with a key
+  but only stopped with `:SpacetimeLogsStop`, by opening other logs, or by closing the
+  layout. `gL` in the sidebar now stops the follow when the cursor is on the database being
+  followed (and switches it over otherwise); `gL` in the log view stops a live follow or
+  restarts one over the same database, keeping the level filter. `:SpacetimeLogsStop`
+  stays for scripting.
 
 ### Deferred past v1
 
