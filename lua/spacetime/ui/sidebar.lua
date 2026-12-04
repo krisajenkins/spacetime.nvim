@@ -553,19 +553,14 @@ local function capture_context()
 end
 
 ---Options for |spacetime.ui.sidebar.open()|.
----@class SpacetimeSidebarOpenOpts
----@field refresh? boolean Drop the cached list and fetch it again.
-
 ---Open — or re-focus — the browser, and fill the sidebar in.
 ---
 ---Idempotent: `open_layout()` reuses the windows, the keymaps are re-set over
 ---themselves, and a cached database list renders without a request. Focus is
 ---left on the sidebar.
----@param opts? SpacetimeSidebarOpenOpts
 ---@return integer sidebar_win
 ---@return integer content_win
-function M.open(opts)
-	opts = opts or {}
+function M.open()
 	local buffer = require("spacetime.ui.buffer")
 	local state = require("spacetime.state")
 
@@ -582,12 +577,7 @@ function M.open(opts)
 	M.apply_keymaps(vim.api.nvim_win_get_buf(sidebar_win))
 	place_placeholder(vim.api.nvim_win_get_buf(content_win))
 
-	local key = databases_key()
-	if opts.refresh then
-		state.cache_invalidate(key)
-	end
-
-	local cached = state.cache_get(key)
+	local cached = state.cache_get(databases_key())
 	if type(cached) == "table" then
 		expand_project_database(cached)
 		set_databases(cached)
@@ -951,7 +941,21 @@ function M.functions()
 	require("spacetime.ui.functions").open({ connection = connection, database = database })
 end
 
----Show the logs of the database the cursor is inside. What `gl` and `gL` do.
+---The database whose logs `gl` and `gL` mean: the one the cursor is inside.
+---Warns and answers nil on a line that belongs to no database.
+---@return string?
+local function logs_database()
+	local node = M.node_under_cursor()
+	local database = node and node.database
+	if not connection or type(database) ~= "string" or database == "" then
+		require("spacetime.logger").warn("there is no database to show logs for here")
+		return nil
+	end
+	return database
+end
+
+---Show the logs of the database the cursor is inside. What `gl` does, and what
+---`gL` does when that database is not already being followed.
 ---
 ---The keystroke form of |:SpacetimeLogs| and |:SpacetimeLogs!|. Every node
 ---inside a database carries its name, so this works on a table as well as on the
@@ -960,14 +964,29 @@ end
 ---says so.
 ---@param follow boolean Keep the connection open and stream. What `!` means.
 function M.logs(follow)
-	local node = M.node_under_cursor()
-	local database = node and node.database
-	if not connection or type(database) ~= "string" or database == "" then
-		require("spacetime.logger").warn("there is no database to show logs for here")
+	local database = logs_database()
+	if database then
+		require("spacetime.ui.logs").open({ connection = connection, database = database, follow = follow })
+	end
+end
+
+---Follow the logs of the database the cursor is inside, or stop following them
+---if that is already happening. What `gL` does.
+---
+---A toggle keyed on the database rather than on "is anything following": `gL` on
+---a second database while the first is followed switches the follow over to it,
+---exactly as `:SpacetimeLogs!` would, rather than stopping the first.
+function M.toggle_follow_logs()
+	local database = logs_database()
+	if not database then
 		return
 	end
-
-	require("spacetime.ui.logs").open({ connection = connection, database = database, follow = follow })
+	local logs = require("spacetime.ui.logs")
+	if logs.is_following(database) then
+		logs.stop()
+	else
+		logs.open({ connection = connection, database = database, follow = true })
+	end
 end
 
 ---Put `text` in the register the user asked for — `"` unless they prefixed one,
@@ -1053,9 +1072,9 @@ M.KEYMAPS = {
 	},
 	{
 		keys = { "gL" },
-		desc = "follow those logs live",
+		desc = "follow those logs live, or stop following them",
 		action = function()
-			M.logs(true)
+			M.toggle_follow_logs()
 		end,
 	},
 	-- Shared with the content window, so `r`, `q` and `<Tab>` mean the same thing

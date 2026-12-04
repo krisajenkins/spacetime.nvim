@@ -130,7 +130,8 @@ The sidebar then lists the databases belonging to your identity. From there:
             renders the answer in the content window as a grid.
     s       on a table or view shows its schema there instead; `F` lists the
             reducers and procedures of the database the cursor is inside, `gl`
-            shows that database's logs, and `gL` follows them live.
+            shows that database's logs, and `gL` follows them live (`gL`
+            again stops).
     <Tab>   moves to the other window of the layout, and again to come back.
     q       closes the layout and cancels anything in flight; the content
             window gets its original buffer back.
@@ -204,12 +205,11 @@ buffer.
 ==============================================================================
 5. COMMANDS                                               *spacetime-commands*
 
-The plugin defines ten commands: >
+The plugin defines nine commands: >
 
     :Spacetime                  open the browser: layout plus database list
     :SpacetimeToggle            open the browser, or close it if it is open
     :SpacetimeConnect[!] [nick] switch server by cli.toml nickname
-    :SpacetimeDatabases         open the browser, refetch the database list
     :SpacetimeRows {tbl}        browse the rows of [db.]tbl
     :SpacetimeSchema {tbl}      schema of [db.]tbl
     :SpacetimeFunctions [db]    list a database's reducers and procedures
@@ -298,13 +298,6 @@ tokens in that file are never touched by completion.
 
     Open the browser if it is closed, close it if it is open. Closing cancels
     any request still in flight, exactly as `q` does.
-
-                                                         *:SpacetimeDatabases*
-:SpacetimeDatabases
-
-    Open the browser and fetch the database list again, cache or no cache.
-    The sidebar IS the database list, so this is |:Spacetime| with the cached
-    answer thrown away first.
 
                                                            *:SpacetimeConnect*
 :SpacetimeConnect [{nickname}]
@@ -435,7 +428,7 @@ tokens in that file are never touched by completion.
     database cancels the first.
 
     See |spacetime-keys-logs| for the two keys that filter by level, and
-    |:SpacetimeLogsStop| for ending a follow.
+    `gL` or |:SpacetimeLogsStop| for ending a follow.
 
                                                        *spacetime-logs-follow*
     The bang means follow: the connection stays open and lines are appended as
@@ -463,7 +456,7 @@ tokens in that file are never touched by completion.
                                                           *:SpacetimeLogsStop*
 :SpacetimeLogsStop
 
-    Stop following. The buffer keeps everything already on screen — the point
+    Stop following; `gL` in the log view does the same. The buffer keeps everything already on screen — the point
     of stopping is usually to read what went past — and only the badge
     changes, to "· stopped". Says so and does nothing when no follow is
     running.
@@ -747,7 +740,7 @@ you can hang your own autocommands or mappings off it: >
     s           show the schema of the table under the cursor
     F           show the functions of the database the cursor is in
     gl          show the logs of the database the cursor is in
-    gL          follow those logs live
+    gL          follow those logs live; again to stop following
     r           refresh: drop the cache and fetch both halves again
     q           close the layout
     <Tab>       move to the other window of the layout
@@ -766,7 +759,9 @@ cached when the database was expanded, so it usually costs no request. `F`,
 `gl` and `gL` answer with the database the cursor is INSIDE — from one of its
 tables just as well as from the database line — because a module's functions
 and its logs are the database's rather than any one table's; `gL` streams
-until |:SpacetimeLogsStop| exactly as the bang does. Where a key does not
+exactly as the bang does, and `gL` on the database already being followed
+stops it, as |:SpacetimeLogsStop| does. On a different database it switches
+the follow over rather than stopping. Where a key does not
 apply to the node under the cursor it says so and does nothing: `s` on a
 database, or any of them on a message line.
 
@@ -850,12 +845,13 @@ In the content window while it is showing logs: >
 
     >           show only more severe log levels
     <           show less severe log levels too
+    gL          follow these logs live, or stop following them
     r           refresh: drop the cache and fetch both halves again
     q           close the layout
     <Tab>       move to the other window of the layout
 <
-`q`, `<Tab>` and `r` are the shared keys — see |spacetime-keys-shared|. The
-other two narrow and widen what is shown: `>` raises the minimum level by one step,
+`q`, `<Tab>` and `r` are the shared keys — see |spacetime-keys-shared|. `<`
+and `>` narrow and widen what is shown: `>` raises the minimum level by one step,
 `<` lowers it. >
 
     Trace  →  Debug  →  Info  →  Warn  →  Error
@@ -865,19 +861,24 @@ is hiding anything: >
 
     spacegym · 3 of 412 lines · asked for 200 · level ≥ Warn
 <
-Neither key sends a request. The filter is a display rule over the lines
+Neither `<` nor `>` sends a request. The filter is a display rule over the lines
 already in memory, so everything the view kept is still there and lowering the
 level brings back what it was hiding; while following, the stream is neither
 restarted nor re-requested, and lines arriving afterwards respect the filter
 as they land.
 
-`r` is the one key here that does send a request: it asks for the backlog
+`r` does send a request: it asks for the backlog
 again, restarting the stream if the view was following. The level you have
 narrowed to survives it — a refresh that silently widened back to `Trace`
 would bury the lines you were watching — and everything the old stream had
 kept goes, because they are the lines it is replacing.
 
-Both keys stop at the ends rather than wrapping, so leaning on one cannot tip
+`gL` toggles the follow. On a view that is following it stops, exactly as
+|:SpacetimeLogsStop| does, keeping what is on screen. On one that is not it
+starts following the same database — a fresh request, the backlog again and
+then the stream — and keeps the level you had narrowed to, as `r` does.
+
+`<` and `>` stop at the ends rather than wrapping, so leaning on one cannot tip
 over and bury the line you were narrowing in on. There is no `Panic` step — a
 panic outranks an error, so `Error` keeps it anyway. A level the server
 invented is shown under its own name and ranked as `Info`, so it stays visible

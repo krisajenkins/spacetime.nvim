@@ -540,4 +540,51 @@ T["stopping before the first line still leaves a rendered view"] = function()
 	expect.equality(line(2), "(no log entries)")
 end
 
+-- `gL` is the stop that was missing from the log view: the same key that starts a
+-- follow from the sidebar ends one from either window.
+T["gL in the log view stops a live follow"] = function()
+	child.lua([[ vim.cmd('SpacetimeLogs! spacegym') ]])
+	child.lua([[ FEED_LINES(3) ]])
+	expect.equality(child.lua_get([[FLUSHED(3, ...)]], { PATIENCE }), true)
+
+	focus_content()
+	child.type_keys("gL")
+
+	expect.equality(child.lua_get([[KILLED]]), 1)
+	expect.equality(child.lua_get([[#STREAMED]]), 1)
+	expect.equality(child.lua_get([[vim.tbl_count(STATE.data.inflight)]]), 0)
+	expect.equality(badge(), "spacegym · 3 lines · asked for 200 · level ≥ Trace · stopped")
+end
+
+T["gL in a log view that is not following starts one, keeping the level"] = function()
+	child.lua([[ vim.cmd('SpacetimeLogs! spacegym') ]])
+	focus_content()
+	child.type_keys(">", "gL") -- narrow, then stop
+
+	child.type_keys("gL")
+
+	expect.equality(child.lua_get([[#STREAMED]]), 2)
+	expect.equality(streamed(2):find("follow=true", 1, true) ~= nil, true)
+	expect.equality(child.lua_get([[vim.tbl_count(STATE.data.inflight)]]), 1)
+	child.lua([[ FEED_LINES(1) ]])
+	expect.equality(child.lua_get([[FLUSHED(1, ...)]], { PATIENCE }), true)
+	expect.equality(badge(), "spacegym · 1 line · asked for 200 · level ≥ Debug · following")
+end
+
+T["gL in the sidebar on the followed database stops it"] = function()
+	child.lua([[ vim.cmd('Spacetime') ]])
+	child.lua([[ vim.wait(]] .. PATIENCE .. [[, function() return B.find('spacetime://sidebar') ~= nil end) ]])
+
+	child.type_keys("gL")
+	expect.equality(child.lua_get([[#STREAMED]]), 1)
+	expect.equality(child.lua_get([[require('spacetime.ui.logs').is_following('spacegym')]]), true)
+
+	child.lua([[ vim.api.nvim_set_current_win(vim.fn.win_findbuf(B.find('spacetime://sidebar'))[1]) ]])
+	child.type_keys("gL")
+
+	expect.equality(child.lua_get([[KILLED]]), 1)
+	expect.equality(child.lua_get([[#STREAMED]]), 1)
+	expect.equality(child.lua_get([[require('spacetime.ui.logs').is_following('spacegym')]]), false)
+end
+
 return T

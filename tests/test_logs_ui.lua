@@ -479,11 +479,11 @@ T["switching to the logs and back leaves no stale keymaps"] = function()
 	expect.equality(content_keys(), { "<CR>", "<Tab>", "K", "Y", "[p", "]p", "q", "r", "s", "y" })
 
 	child.lua([[ vim.cmd('SpacetimeLogs spacegym') ]])
-	-- The log view's own two keys plus the three shared ones — `q`, `<Tab>` and
+	-- The log view's own three keys plus the three shared ones — `q`, `<Tab>` and
 	-- `r` — and not one of the grid's: a stale `]p` must not page a grid that is
 	-- no longer displayed. Neovim reports a `<` mapping's left-hand side as
 	-- `<lt>`, which is the same key.
-	expect.equality(content_keys(), { "<Tab>", "<lt>", ">", "q", "r" })
+	expect.equality(content_keys(), { "<Tab>", "<lt>", ">", "gL", "q", "r" })
 	expect.equality(#entry_lines(), 11)
 
 	-- And going back to the grid binds them again, over the logs.

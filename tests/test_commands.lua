@@ -27,12 +27,11 @@
 local child, new_set = require("tests.helpers.child")()
 local expect = MiniTest.expect
 
--- The ten commands, in the order `:h spacetime-commands` documents them.
+-- The nine commands, in the order `:h spacetime-commands` documents them.
 local COMMANDS = {
 	"Spacetime",
 	"SpacetimeToggle",
 	"SpacetimeConnect",
-	"SpacetimeDatabases",
 	"SpacetimeRows",
 	"SpacetimeSchema",
 	"SpacetimeFunctions",
@@ -141,7 +140,6 @@ T["arguments are optional, required or forbidden per command"] = function()
 	expect.equality(defined.Spacetime.nargs, "0")
 	expect.equality(defined.SpacetimeToggle.nargs, "0")
 	expect.equality(defined.SpacetimeConnect.nargs, "?")
-	expect.equality(defined.SpacetimeDatabases.nargs, "0")
 	expect.equality(defined.SpacetimeRows.nargs, "1")
 	expect.equality(defined.SpacetimeSchema.nargs, "1")
 	expect.equality(defined.SpacetimeFunctions.nargs, "?")

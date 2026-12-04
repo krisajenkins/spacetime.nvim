@@ -1,7 +1,6 @@
 :Spacetime	spacetime.txt	/*:Spacetime*
 :SpacetimeConnect	spacetime.txt	/*:SpacetimeConnect*
 :SpacetimeConnect!	spacetime.txt	/*:SpacetimeConnect!*
-:SpacetimeDatabases	spacetime.txt	/*:SpacetimeDatabases*
 :SpacetimeFunctions	spacetime.txt	/*:SpacetimeFunctions*
 :SpacetimeLogs	spacetime.txt	/*:SpacetimeLogs*
 :SpacetimeLogsStop	spacetime.txt	/*:SpacetimeLogsStop*

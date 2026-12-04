@@ -98,7 +98,7 @@ The sidebar then lists the databases belonging to your identity. From there:
   the answer in the content window as a grid.
 - `s` on a table or view shows its schema there instead; `F` lists the reducers
   and procedures of the database the cursor is inside, `gl` shows that
-  database's logs, and `gL` follows them live.
+  database's logs, and `gL` follows them live (again to stop).
 - `q` closes the layout and cancels anything in flight; the content window gets
   its original buffer back.
 - `?` prints the sidebar's key map.
@@ -150,7 +150,6 @@ buffer.
 | `:Spacetime`                | Open the browser: layout plus your database list |
 | `:SpacetimeToggle`          | Open the browser, or close it if it is open      |
 | `:SpacetimeConnect[!] [nk]` | Switch server by `cli.toml` nickname             |
-| `:SpacetimeDatabases`       | Open the browser and refetch the database list   |
 | `:SpacetimeRows {tbl}`      | Browse the rows of `[db.]tbl`                    |
 | `:SpacetimeSchema {tbl}`    | Show the schema of `[db.]tbl`                    |
 | `:SpacetimeFunctions [db]`  | List a database's reducers and procedures        |
@@ -406,7 +405,10 @@ lines as the server produces them; the badge then ends `· following`, or
   the last line**. Scroll up to read something and the incoming lines leave you
   alone; press `G` to start following the bottom again.
 
-`:SpacetimeLogsStop` ends the follow and leaves the buffer as it is. The
+`gL` — in the log view, or in the sidebar on the database being followed — or
+`:SpacetimeLogsStop` ends the follow and leaves the buffer as it is. `gL` in a
+log view that is not following starts a follow of the same database, asking for
+the backlog again and keeping the level you had narrowed to. The
 connection is also closed when the content buffer is wiped and when Neovim
 exits, so no `curl` is left running behind you. Opening any other logs — with
 or without a bang — stops the follow it replaces.
@@ -457,7 +459,7 @@ In the `spacetime://sidebar` buffer (filetype `spacetimetree`):
 | `s`           | Show the schema of the table or view under the cursor   |
 | `F`           | List the functions of the database the cursor is inside |
 | `gl`          | Show the logs of the database the cursor is inside      |
-| `gL`          | Follow those logs live                                  |
+| `gL`          | Follow those logs live; again to stop following         |
 | `r`           | Refresh: drop the cache and fetch both halves again     |
 | `q`           | Close the layout                                        |
 | `<Tab>`       | Move to the other window of the layout                  |
@@ -532,6 +534,7 @@ In the content window *while it is showing logs*:
 | ------- | -------------------------------------- |
 | `>`     | Show only more severe log levels       |
 | `<`     | Show less severe log levels too        |
+| `gL`    | Follow these logs, or stop following   |
 | `r`     | Refresh: ask for the backlog again     |
 | `q`     | Close the layout                       |
 | `<Tab>` | Move to the other window of the layout |

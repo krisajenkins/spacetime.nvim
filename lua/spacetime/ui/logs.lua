@@ -129,6 +129,13 @@ M.KEYMAPS = {
 			M.filter(-1)
 		end,
 	},
+	{
+		keys = { "gL" },
+		desc = "follow these logs live, or stop following them",
+		action = function()
+			M.toggle_follow()
+		end,
+	},
 	-- Shared with the sidebar and the grid: the layout is one thing, so `q` closes
 	-- it, `<Tab>` crosses it and `r` refreshes both halves of it from either
 	-- window. `r` here re-asks for the backlog and restarts a follow; `<` and `>`
@@ -699,6 +706,37 @@ function M.stop()
 	end
 	M.render()
 	require("spacetime.logger").info(("stopped following %s's logs"):format(database))
+end
+
+---Whether a follow of {database}'s logs is live right now.
+---@param database string
+---@return boolean
+function M.is_following(database)
+	return view ~= nil and view.following and view.database == database
+end
+
+---Stop the follow this view is running, or start one over the same database.
+---
+---What `gL` in the log view does. Starting is `M.open` with the bang, so the
+---backlog is asked for again and the stream joins on the end of it; the level
+---filter is carried across for the same reason `M.refresh` carries it. Does
+---nothing before any logs have been opened.
+function M.toggle_follow()
+	local current = view
+	if current == nil then
+		return
+	end
+	if current.following then
+		M.stop()
+		return
+	end
+	M.open({
+		connection = current.connection,
+		database = current.database,
+		num_lines = current.num_lines,
+		follow = true,
+		min_level = current.min_level,
+	})
 end
 
 ---Ask for the backlog again, and restart a follow that was running.

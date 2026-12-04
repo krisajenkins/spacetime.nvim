@@ -558,15 +558,6 @@ M.COMMANDS = {
 		end,
 	},
 	{
-		name = "SpacetimeDatabases",
-		desc = "List the databases for the current identity",
-		-- The sidebar *is* the database list, so this is `:Spacetime` with the
-		-- cache dropped: asking for the list explicitly means asking for a fresh one.
-		run = function()
-			require("spacetime.ui.sidebar").open({ refresh = true })
-		end,
-	},
-	{
 		name = "SpacetimeRows",
 		desc = "Browse the rows of [db.]table",
 		nargs = 1,
